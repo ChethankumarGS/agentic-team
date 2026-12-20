@@ -58,3 +58,9 @@
 {"phase":"after_superstep","superstep":6,"next":["result"]}
 {"phase":"after_superstep","superstep":7,"next":[]}
 {"phase":"finished","superstep":7,"next":[]}
+{"phase":"after_superstep","superstep":3,"next":["verify"]}
+{"phase":"after_superstep","superstep":4,"next":["note"]}
+{"phase":"after_superstep","superstep":5,"next":["record"]}
+{"phase":"after_superstep","superstep":6,"next":["result"]}
+{"phase":"after_superstep","superstep":7,"next":[]}
+{"phase":"finished","superstep":7,"next":[]}

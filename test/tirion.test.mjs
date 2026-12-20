@@ -69,3 +69,24 @@ test("a failing tirion is reported, not hidden", async () => {
   assert.equal(run.exitCode, 1);
   assert.match(run.stderr, /boom/);
 });
+
+test("runTirion handles timeout and process killing", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "crew-tirion-"));
+  let killed = false;
+  const child = new EventEmitter();
+  child.stdout = new EventEmitter();
+  child.stderr = new EventEmitter();
+  child.kill = (signal) => {
+    killed = signal;
+    child.emit("close", null);
+  };
+  const run = await runTirion({
+    prompt: "timeout test",
+    cwd: dir,
+    transcriptPath: join(dir, "t.jsonl"),
+    timeoutMs: 10,
+    spawnImpl: () => child
+  });
+  assert.equal(killed, "SIGTERM");
+  assert.equal(run.exitCode, null);
+});
