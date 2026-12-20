@@ -1,0 +1,25 @@
+{
+  "name": "agentic-team",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An Omega agent crew that works the night shift on a codebase: picks SonarQube issues, hands each fix to Tirion, and keeps the quality gate green.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "coverage": "c8 --reporter=lcov --reporter=text node --test test/*.test.mjs",
+    "cycle": "node src/main.mjs cycle",
+    "status": "node src/main.mjs status",
+    "report": "node src/main.mjs report"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.8.3",
+    "@future-agi/omega-memory": "^1.8.3",
+    "@future-agi/omega-sdk": "^1.8.3"
+  },
+  "devDependencies": {
+    "c8": "^10.1.3"
+  }
+}

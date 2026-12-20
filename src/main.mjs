@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+// Entry point for one tick of the night shift.
+//
+//   node src/main.mjs cycle    one job: scout, plan, fix, verify, record
+//   node src/main.mjs status   what the crew knows, for a human
+//   node src/main.mjs report   write runs/morning-report.md
+
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { assertReady, loadConfig } from "./config.mjs";
+import { loadState, saveState, readLog } from "./state.mjs";
+import { SonarClient } from "./sonar.mjs";
+import { agentSpecs, createCrewModel } from "./model.mjs";
+import { createCrew, createRunner, crewWorkflow } from "./crew.mjs";
+import { syncLedger } from "./gitops.mjs";
+
+const checkpointFile = (dir) => join(dir, "checkpoint.json");
+
+export function checkpointSaver(stateDir) {
+  return (event) => {
+    if (event.kind !== "workflow.checkpointed") return;
+    mkdirSync(stateDir, { recursive: true });
+    const file = checkpointFile(stateDir);
+    writeFileSync(`${file}.tmp`, JSON.stringify({ workflowRunId: event.workflowRunId, checkpoint: event.checkpoint }));
+    renameSync(`${file}.tmp`, file);
+    appendFileSync(join(stateDir, "checkpoints.jsonl"), `${JSON.stringify({ phase: event.checkpoint.phase, superstep: event.checkpoint.superstep, next: event.checkpoint.nextNodeIds })}\n`);
+  };
+}
+
+export function readCheckpoint(stateDir) {
+  const file = checkpointFile(stateDir);
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+export async function runCycle({ cfg = assertReady(loadConfig()), cwd = process.cwd(), model, sonar, persistLedger = true, clock = () => new Date() } = {}) {
+  const state = loadState(cfg.paths.stateDir, clock().toISOString());
+  const crewModel = model ?? createCrewModel();
+  if (!crewModel) throw new Error("no model configured: set GEMINI_API_KEY");
+  const specs = agentSpecs(crewModel);
+  const client = sonar ?? new SonarClient({ host: cfg.sonar.host, token: cfg.sonar.token, projectKey: cfg.sonar.projectKey });
+  const crew = createCrew({
+    cfg,
+    state,
+    sonar: client,
+    cwd,
+    persist: () => saveState(cfg.paths.stateDir, state),
+    clock
+  });
+  const runner = createRunner({ model: crewModel, tools: crew.tools, specs, onEvent: checkpointSaver(cfg.paths.stateDir) });
+  const workflow = crewWorkflow(specs);
+
+  const saved = readCheckpoint(cfg.paths.stateDir);
+  const resumed = saved !== null && state.inflight !== null;
+  const result = resumed
+    ? await runner.resume(workflow, { input: saved.checkpoint?.state?.input ?? {} }, { checkpoint: saved.checkpoint })
+    : await runner.run(workflow, { input: { at: clock().toISOString() } });
+
+  saveState(cfg.paths.stateDir, state);
+  rmSync(checkpointFile(cfg.paths.stateDir), { force: true });
+
+  let ledger = { ok: false, skipped: true };
+  if (persistLedger) {
+    ledger = syncLedger(cwd, {
+      base: cfg.repo.base,
+      paths: cfg.paths,
+      message: `chore(night-shift): ledger after cycle ${state.cycles}`
+    });
+  }
+  return { status: result.status, resumed, cycles: state.cycles, output: result.output, ledger };
+}
+
+export function renderMorningReport(state, logLines, now = new Date()) {
+  const entries = Object.entries(state.issues);
+  const fixed = entries.filter(([, v]) => v.status === "fixed");
+  const failed = entries.filter(([, v]) => v.status === "failed");
+  const gaveUp = entries.filter(([, v]) => v.status === "exhausted");
+  const started = new Date(state.startedAt);
+  const hours = Math.max(0, (now - started) / 36e5).toFixed(1);
+  const lines = [
+    "# Morning report",
+    "",
+    `Night of ${started.toISOString().slice(0, 10)} · ${hours} hours on shift · ${state.cycles} cycles`,
+    "",
+    "## What the crew did",
+    "",
+    fixed.length === 0 ? "- Nothing was fixed and accepted." : `- ${fixed.length} SonarQube ${fixed.length === 1 ? "issue" : "issues"} fixed, tests and quality gate green before each commit.`,
+    ...fixed.slice(0, 20).map(([key, v]) => `  - ${key} — ${v.note}`),
+    "",
+    "## What needs you",
+    "",
+    failed.length + gaveUp.length === 0 ? "- Nothing. The queue is clean." : `- ${failed.length + gaveUp.length} ${failed.length + gaveUp.length === 1 ? "issue" : "issues"} could not be fixed safely and were left alone:`,
+    ...[...failed, ...gaveUp].slice(0, 20).map(([key, v]) => `  - ${key} — ${v.note}`),
+    "",
+    "## The night, in order",
+    "",
+    ...logLines.slice(-60).map((line) => `- ${line}`),
+    ""
+  ];
+  return lines.join("\n");
+}
+
+function status() {
+  const cfg = loadConfig();
+  const state = loadState(cfg.paths.stateDir);
+  const log = readLog(cfg.paths.runsDir);
+  const counts = Object.values(state.issues).reduce((acc, v) => ({ ...acc, [v.status]: (acc[v.status] ?? 0) + 1 }), {});
+  process.stdout.write(
+    [
+      `night started: ${state.startedAt}`,
+      `cycles: ${state.cycles}`,
+      `issues: ${JSON.stringify(counts)}`,
+      `in flight: ${state.inflight ? state.inflight.issue.key : "none"}`,
+      `log lines: ${log.length}`,
+      `last cycle: ${state.lastCycleAt ?? "never"}`
+    ].join("\n") + "\n"
+  );
+}
+
+function report() {
+  const cfg = loadConfig();
+  const state = loadState(cfg.paths.stateDir);
+  const text = renderMorningReport(state, readLog(cfg.paths.runsDir));
+  writeFileSync(join(cfg.paths.runsDir, "morning-report.md"), text);
+  process.stdout.write(text);
+}
+
+const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+const command = isMain ? process.argv[2] : undefined;
+if (command === "cycle") {
+  const result = await runCycle();
+  process.stdout.write(`${JSON.stringify(result)}\n`);
+} else if (command === "status") {
+  status();
+} else if (command === "report") {
+  report();
+} else if (isMain) {
+  process.stderr.write("usage: node src/main.mjs <cycle|status|report>\n");
+  process.exitCode = 2;
+}

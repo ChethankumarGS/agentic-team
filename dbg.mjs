@@ -1,0 +1,18 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { scriptedModel } from "@future-agi/omega-core/testing";
+import { createCrew, createRunner, crewWorkflow } from "/home/sandbox/agentic-team/src/crew.mjs";
+import { loadState, saveState } from "/home/sandbox/agentic-team/src/state.mjs";
+const dir = mkdtempSync(join(tmpdir(), "dbg-"));
+const cfg = { sonar:{host:"https://sonarcloud.io",token:"t",projectKey:"p"}, repo:{owner:"o",name:"r",base:"main",crew:"nightshift/crew"}, crew:{maxIssuesPerNight:10,maxAttemptsPerIssue:2,testTimeoutMs:1000,tirionTimeoutMs:1000,scanTimeoutMs:1000}, paths:{runsDir:join(dir,"runs"),stateDir:join(dir,"state")} };
+const state = loadState(cfg.paths.stateDir);
+const issue = {key:"AY1",rule:"javascript:S1481",type:"CODE_SMELL",severity:"MAJOR",component:"ChethankumarGS_agentic-team:src/a.mjs",line:7,message:"Remove this unused variable"};
+const sonar = { issues: async()=>[issue], gate: async()=>({ok:true,status:"OK",failed:[]}) };
+const gitState={dirty:false};
+const crew = createCrew({cfg,state,sonar,cwd:dir,gitRun:(_c,a)=>{const l=a.join(" ");if(l==="rev-parse --abbrev-ref HEAD")return{status:0,stdout:"nightshift/crew",stderr:""};if(l==="rev-parse --short HEAD")return{status:0,stdout:"abc1234",stderr:""};if(l==="status --porcelain")return{status:0,stdout:gitState.dirty?" M src/a.mjs":"",stderr:""};return{status:0,stdout:"",stderr:""};},persist:()=>saveState(cfg.paths.stateDir,state),runTirionImpl:async({transcriptPath})=>{gitState.dirty=true;return{exitCode:0,stdout:JSON.stringify({text:"Removed it."}),transcriptPath};},runTestsImpl:()=>({ok:true,passed:27,failed:0}),runScanImpl:()=>({ok:true})});
+const model = scriptedModel({id:"scripted",turns:[()=>({content:"brief here"}),()=>({content:"log line here"})]});
+const specs={planner:{id:"planner",name:"Planner",instructions:"plan",model:model.id,tools:[]},scribe:{id:"scribe",name:"Scribe",instructions:"write",model:model.id,tools:[]}};
+const runner = createRunner({model,tools:crew.tools,specs});
+const result = await runner.run(crewWorkflow(specs), {input:{}});
+console.log(JSON.stringify({status:result.status,error:result.error,steps:result.steps?.map(s=>({n:s.nodeId,status:s.status,error:s.error?.message}))},null,2).slice(0,3000));

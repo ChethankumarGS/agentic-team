@@ -1,0 +1,77 @@
+name: night shift
+
+# One cycle every ten minutes. Each run resumes from the ledger the last one
+# left behind, so the night keeps going across restarts, and a run that is
+# killed mid-job picks up at the next un-finished step.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      note:
+        description: Why this run was started by hand (pull-the-plug test, demo)
+        required: false
+        default: manual
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: night-shift
+  cancel-in-progress: false
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+
+      - name: install
+        run: npm install --no-audit --no-fund
+
+      - name: identity
+        run: |
+          git config user.name "Chethann"
+          git config user.email "189776677+ChethankumarGS@users.noreply.github.com"
+
+      - name: install tirion
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh -o /tmp/tirion-install.sh
+          sh /tmp/tirion-install.sh --no-app --no-shell-update
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: tirion provider
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: printf '%s' "$GEMINI_API_KEY" | tirion auth set google
+
+      - name: one cycle
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node src/main.mjs cycle
+
+      - name: morning report
+        if: always()
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: node src/main.mjs report || true
+
+      - name: ledger
+        if: always()
+        run: |
+          git add -A runs state || true
+          git diff --cached --quiet || git commit -m "chore(night-shift): ledger after run ${{ github.run_number }}"
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main || true
