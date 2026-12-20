@@ -117,10 +117,13 @@
         "ratio": 0.5616438356164384
       }
     },
-    "startedAt": "2026-12-20T23:12:14.850Z"
+    "startedAt": "2026-12-20T23:12:49.824Z"
   },
   "lastCycleAt": "2026-12-20T23:07:35.974Z",
-  "lastVerdict": null,
+  "lastVerdict": {
+    "accepted": false,
+    "reason": "src/deps.mjs stayed at 56%"
+  },
   "coverageNow": 0.5587703435804702,
   "coverageBaseline": 0.5587703435804702
 }
