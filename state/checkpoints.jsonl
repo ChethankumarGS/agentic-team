@@ -283,3 +283,9 @@
 {"phase":"after_superstep","superstep":3,"next":["verify"]}
 {"phase":"after_superstep","superstep":4,"next":["note"]}
 {"phase":"failed","superstep":5,"next":[]}
+{"phase":"after_superstep","superstep":0,"next":["scout"]}
+{"phase":"after_superstep","superstep":1,"next":["brief"]}
+{"phase":"after_superstep","superstep":2,"next":["fix"]}
+{"phase":"after_superstep","superstep":3,"next":["verify"]}
+{"phase":"after_superstep","superstep":4,"next":["note"]}
+{"phase":"failed","superstep":5,"next":[]}
