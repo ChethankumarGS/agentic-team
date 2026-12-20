@@ -1,16 +1,22 @@
 # Morning report
 
-Night of 2026-12-20 · 3.1 hours on shift · 4 cycles
+Night of 2026-12-20 · 3.9 hours on shift · 13 cycles
 
 ## What the crew did
 
-- 1 SonarQube issue fixed, tests and quality gate green before each commit.
+- 3 SonarQube issues fixed, tests and quality gate green before each commit.
   - ChethankumarGS_agentic-team:src/gitops.mjs:29:javascript:S8786 — tests green, quality gate green
+  - cov:src/crew.mjs — tests green, quality gate green
+  - cov:src/gitops.mjs — tests green, quality gate green
 
 ## What needs you
 
-- 1 issue could not be fixed safely and were left alone:
+- 5 issues could not be fixed safely and were left alone:
+  - cov:src/config.mjs — coverage did not move (55.9%)
   - src/crew.mjs:31:coverage — gave up after 4 attempts: tests failed (1 failing)
+  - cov:src/tirion.mjs — gave up after 2 attempts: coverage did not move (55.9%)
+  - cov:src/sonar.mjs — gave up after 2 attempts: coverage did not move (55.9%)
+  - cov:src/coverage.mjs — gave up after 2 attempts: coverage did not move (55.9%)
 
 ## The night, in order
 
@@ -21,3 +27,12 @@ Night of 2026-12-20 · 3.1 hours on shift · 4 cycles
 - 2026-12-20 19:58:38Z fixed coverage src/crew.mjs:31 - tests green, quality gate green; Wrote crew.mjs tests for coverage gap, tests passed, quality gate passed
 - 2026-12-20 20:04:08Z failed coverage src/crew.mjs:31 - coverage did not move (55.8%); Failed to close coverage gap on src/crew.mjs, coverage remained at 55.8 percent
 - 2026-12-20 20:19:48Z failed coverage src/crew.mjs:31 - tests failed (1 failing); Failed to close coverage gap in src/crew.mjs, tests failed.
+- 2026-12-20 20:34:00Z fixed coverage src/crew.mjs:31 - tests green, quality gate green; Added tests in test/crew.mjs to cover src/crew.mjs; tests passed and quality gate passed.
+- 2026-12-20 20:40:48Z fixed coverage src/gitops.mjs:7 - tests green, quality gate green; Added gitops.mjs unit tests for coverage, tests passed, quality gate passed.
+- 2026-12-20 20:44:28Z failed coverage src/tirion.mjs:13 - coverage did not move (55.9%); Tirion test coverage failed to move past 55.9 percent and verification was rejected.
+- 2026-12-20 20:48:10Z failed coverage src/tirion.mjs:13 - coverage did not move (55.9%); Failed: tests for src/tirion.mjs added, but coverage remained at 55.9%
+- 2026-12-20 20:55:37Z failed coverage src/sonar.mjs:8 - coverage did not move (55.9%); Added test/sonar.test.mjs for src/sonar.mjs, but verification failed because coverage stayed at 55.9%.
+- 2026-12-20 21:00:35Z failed coverage src/sonar.mjs:8 - coverage did not move (55.9%); sonar.mjs coverage gap test attempt failed because coverage did not move
+- 2026-12-20 21:05:29Z failed coverage src/coverage.mjs:15 - coverage did not move (55.9%); Failed coverage fix on src/coverage.mjs: coverage dropped to 55.9% and tests failed.
+- 2026-12-20 21:09:11Z failed coverage src/coverage.mjs:15 - coverage did not move (55.9%); Added tests to test/coverage.mjs, failed verification because coverage did not move.
+- 2026-12-20 21:12:47Z failed coverage src/config.mjs:22 - coverage did not move (55.9%); Tests added for src/config.mjs, but coverage remained at 55.9% and verification failed.
