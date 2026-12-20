@@ -1,6 +1,6 @@
 organization=chethankumargs
 projectKey=ChethankumarGS_agentic-team
 serverUrl=https://sonarcloud.io
-dashboardUrl=https://sonarcloud.io/dashboard?id=ChethankumarGS_agentic-team
-ceTaskId=AaKUeKYZaNQeS-asoWos
-ceTaskUrl=https://sonarcloud.io/api/ce/task?id=AaKUeKYZaNQeS-asoWos
+dashboardUrl=https://sonarcloud.io/dashboard?id=ChethankumarGS_agentic-team&branch=main&resolved=false
+ceTaskId=AaKUetb8MD08LqPlvXmF
+ceTaskUrl=https://sonarcloud.io/api/ce/task?id=AaKUetb8MD08LqPlvXmF
