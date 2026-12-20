@@ -268,3 +268,66 @@ test("apply_fix returns nothing in flight when no issue is inflight", async () =
   assert.equal(res.changed, false);
   assert.equal(res.reason, "nothing in flight");
 });
+
+test("scout handles previously attempted issue with history note and attempts > 0", async () => {
+  const ws = workspace();
+  const cfg = cfgFor(ws);
+  const state = loadState(ws.stateDir);
+  const key = `${issue.component}:${issue.line}:${issue.rule}`;
+  state.issues[key] = { status: "failed", attempts: 1, note: "some failure" };
+  const crew = createCrew({
+    cfg,
+    state,
+    sonar: { issues: async () => [issue] },
+    cwd: ws.dir,
+    persist: () => {}
+  });
+  const res = await crew.tools.get("scout_next_issue").execute({});
+  assert.equal(res.found, true);
+  assert.match(res.briefing, /This was attempted before and did not pass: some failure/);
+});
+
+test("scout picks dependency chore when outdated dependencies are available", async () => {
+  const ws = workspace();
+  const cfg = cfgFor(ws);
+  const state = loadState(ws.stateDir);
+  const crew = createCrew({
+    cfg,
+    state,
+    sonar: { issues: async () => [] },
+    cwd: ws.dir,
+    runOutdatedImpl: () => [{ name: "foo", current: "1.0.0", wanted: "1.1.0", latest: "1.1.0", type: "dependencies" }],
+    persist: () => {}
+  });
+  const res = await crew.tools.get("scout_next_issue").execute({});
+  assert.equal(res.found, true);
+  assert.equal(res.chore, "dependency");
+  assert.equal(res.issue.kind, "dependency");
+});
+
+test("scout picks coverage gap chore with previous coverage attempts", async () => {
+  const ws = workspace();
+  const cfg = cfgFor(ws);
+  const state = loadState(ws.stateDir);
+  const covTaskKey = "cov:src/b.mjs";
+  state.issues[covTaskKey] = { status: "failed", attempts: 1, note: "coverage failed" };
+  const crew = createCrew({
+    cfg,
+    state,
+    sonar: { issues: async () => [] },
+    cwd: ws.dir,
+    runOutdatedImpl: () => [],
+    ensureLcovImpl: () => {
+      const lcovDir = join(ws.dir, "coverage");
+      mkdirSync(lcovDir, { recursive: true });
+      const lcovPath = join(lcovDir, "lcov.info");
+      writeFileSync(lcovPath, "SF:src/b.mjs\nDA:1,0\nDA:2,0\nDA:3,0\nDA:4,1\nLF:4\nLH:1\nend_of_record\n");
+      return lcovPath;
+    },
+    persist: () => {}
+  });
+  const res = await crew.tools.get("scout_next_issue").execute({});
+  assert.equal(res.found, true);
+  assert.equal(res.chore, "coverage");
+  assert.match(res.briefing, /This was attempted before and did not pass: coverage failed/);
+});
