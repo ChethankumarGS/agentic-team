@@ -463,3 +463,6 @@
 {"phase":"after_superstep","superstep":0,"next":["scout"]}
 {"phase":"after_superstep","superstep":1,"next":["brief"]}
 {"phase":"failed","superstep":2,"next":[]}
+{"phase":"after_superstep","superstep":0,"next":["scout"]}
+{"phase":"after_superstep","superstep":1,"next":["brief"]}
+{"phase":"failed","superstep":2,"next":[]}
