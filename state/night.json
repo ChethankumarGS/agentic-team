@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-12-20T17:22:39.511Z",
-  "cycles": 6,
+  "cycles": 7,
   "issues": {
     "ChethankumarGS_agentic-team:src/gitops.mjs:29:javascript:S8786": {
       "attempts": 1,
@@ -26,11 +26,17 @@
       "status": "fixed",
       "note": "tests green, quality gate green",
       "updatedAt": "2026-12-20T20:40:48.698Z"
+    },
+    "cov:src/tirion.mjs": {
+      "attempts": 1,
+      "status": "failed",
+      "note": "coverage did not move (55.9%)",
+      "updatedAt": "2026-12-20T20:44:28.811Z"
     }
   },
   "flaky": {},
   "inflight": null,
-  "lastCycleAt": "2026-12-20T20:40:50.039Z",
+  "lastCycleAt": "2026-12-20T20:44:28.823Z",
   "lastVerdict": null,
   "coverageNow": 0.5587703435804702,
   "coverageBaseline": 0.5587703435804702
