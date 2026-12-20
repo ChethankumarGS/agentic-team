@@ -3,3 +3,4 @@
 2026-12-20 19:19:59Z fixed coverage src/crew.mjs:29 - tests green, quality gate green; Added tests to test/crew.mjs for src/crew.mjs; tests passed, quality gate passed.
 2026-12-20 19:45:00Z note: cycles 2-4 (01:20-01:41 IST) were rejected three times on the same coverage item and gave up; their log lines were lost to a bug that reverted the whole tree instead of just the code. The state file kept the record: src/crew.mjs coverage, 4 attempts, tests failed (1 failing). Fixed in the next commit.
 2026-12-20 19:58:38Z fixed coverage src/crew.mjs:31 - tests green, quality gate green; Wrote crew.mjs tests for coverage gap, tests passed, quality gate passed
+2026-12-20 20:04:08Z failed coverage src/crew.mjs:31 - coverage did not move (55.8%); Failed to close coverage gap on src/crew.mjs, coverage remained at 55.8 percent

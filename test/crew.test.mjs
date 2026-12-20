@@ -252,3 +252,19 @@ test("scout returns not found when all queues are empty", async () => {
   const res = await crew.tools.get("scout_next_issue").execute({});
   assert.equal(res.found, false);
 });
+
+test("apply_fix returns nothing in flight when no issue is inflight", async () => {
+  const ws = workspace();
+  const cfg = cfgFor(ws);
+  const state = loadState(ws.stateDir);
+  const crew = createCrew({
+    cfg,
+    state,
+    sonar: { issues: async () => [] },
+    cwd: ws.dir,
+    persist: () => {}
+  });
+  const res = await crew.tools.get("apply_fix").execute({ brief: "fix something" });
+  assert.equal(res.changed, false);
+  assert.equal(res.reason, "nothing in flight");
+});

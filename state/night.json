@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-12-20T17:22:39.511Z",
-  "cycles": 2,
+  "cycles": 3,
   "issues": {
     "ChethankumarGS_agentic-team:src/gitops.mjs:29:javascript:S8786": {
       "attempts": 1,
@@ -10,15 +10,15 @@
       "updatedAt": "2026-12-20T17:23:32.884Z"
     },
     "src/crew.mjs:31:coverage": {
-      "attempts": 1,
-      "status": "fixed",
-      "note": "tests green, quality gate green",
-      "updatedAt": "2026-12-20T19:58:38.980Z"
+      "attempts": 3,
+      "status": "exhausted",
+      "note": "gave up after 2 attempts: coverage did not move (55.8%)",
+      "updatedAt": "2026-12-20T20:04:08.726Z"
     }
   },
   "flaky": {},
   "inflight": null,
-  "lastCycleAt": "2026-12-20T19:58:40.037Z",
+  "lastCycleAt": "2026-12-20T20:04:08.737Z",
   "lastVerdict": null,
   "coverageNow": 0.5579710144927537,
   "coverageBaseline": 0.5579710144927537
