@@ -58,6 +58,16 @@ export function commitAll(cwd, message, { run, paths = CODE_PATHS } = {}) {
 
 // Start every cycle on the base branch, up to date. The crew commits there, so
 // a stale checkout would turn a good night into a merge conflict.
+// Undo a rejected change, and only that. `git checkout -- .` also throws away
+// the log line and the state the crew just wrote, which is how a night loses
+// the very record of the refusals it is proudest of.
+export function revertCode(cwd, { run, paths = CODE_PATHS } = {}) {
+  const opts = run ? { run } : {};
+  git(cwd, ["checkout", "--", ...paths], opts);
+  git(cwd, ["clean", "-fd", "--", "src", "test"], opts);
+  return git(cwd, ["status", "--porcelain", "--", ...paths], opts);
+}
+
 export function prepareBase(cwd, { base }, { run } = {}) {
   const opts = run ? { run } : {};
   git(cwd, ["fetch", "origin"], opts);

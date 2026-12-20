@@ -64,7 +64,7 @@ test("git failures are reported, not thrown", () => {
 import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parsePorcelain, syncLedger } from "../src/gitops.mjs";
+import { parsePorcelain, revertCode, syncLedger } from "../src/gitops.mjs";
 
 test("porcelain parsing keeps the path a person would recognise", () => {
   assert.deepEqual(parsePorcelain(" M src/a.mjs\n?? runs/x.log\nR  old.mjs -> new.mjs\n"), ["src/a.mjs", "runs/x.log", "new.mjs"]);
@@ -88,4 +88,18 @@ test("a failed worktree add is reported", () => {
   const run = () => ({ status: 128, stdout: "", stderr: "worktree exists" });
   const result = syncLedger(dir, { base: "main", paths: { runsDir: join(dir, "runs"), stateDir: join(dir, "state") }, message: "ledger" }, { run });
   assert.equal(result.ok, false);
+});
+
+test("a rejected change reverts the code and leaves the ledger alone", () => {
+  const calls = [];
+  const run = (_cmd, args) => {
+    calls.push(args.join(" "));
+    return { status: 0, stdout: "", stderr: "" };
+  };
+  revertCode(".", { run });
+  assert.deepEqual(calls, [
+    "checkout -- src test package.json package-lock.json",
+    "clean -fd -- src test",
+    "status --porcelain -- src test package.json package-lock.json"
+  ]);
 });

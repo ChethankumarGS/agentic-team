@@ -15,7 +15,7 @@ import {
   tool,
   toolStep
 } from "@future-agi/omega-core";
-import { commitAll, commitMessage, changedFiles, git } from "./gitops.mjs";
+import { commitAll, commitMessage, changedFiles, git, revertCode } from "./gitops.mjs";
 import { runTirion, summarizeTirion } from "./tirion.mjs";
 import { runScan, runTests, verdict } from "./verify.mjs";
 import { appendLog, issueKey, markIssue } from "./state.mjs";
@@ -203,10 +203,9 @@ export function createCrew({
         }
       } else {
         // A rejected change is reverted, not left lying on the branch for the
-        // next cycle to trip over.
-        const revert = git(cwd, ["checkout", "--", "."], gitOpts);
-        git(cwd, ["clean", "-fd", "src", "test"], gitOpts);
-        if (!revert.ok) log(`revert failed: ${revert.stderr.slice(0, 120)}`);
+        // next cycle to trip over. Only the code is touched: the log line and
+        // the state stay.
+        revertCode(cwd, gitOpts);
       }
       state.inflight = null;
       state.lastVerdict = null;
