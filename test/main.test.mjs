@@ -42,7 +42,7 @@ test("a cycle with no issues left idles instead of inventing work", async () => 
     cfg,
     cwd: dir,
     model,
-    persistLedger: false,
+    prepare: false,
     sonar: { issues: async () => [], gate: async () => ({ ok: true, status: "OK", failed: [] }) }
   });
   assert.equal(result.status, "succeeded");

@@ -29,7 +29,7 @@ whether to trust the branch.
 | **Scout** | Reads the open SonarQube issues and picks the next safe one: code smells only, in `src/`, worst severity first, never a rule it cannot verify | `src/sonar.mjs` |
 | **Planner** | Turns the issue into a brief for a coding agent: what is wrong, what to change, and the constraints (change nothing else, keep behaviour, no new dependencies, never edit a test to make it pass) | Gemini, via Omega |
 | **Fixer** | Tirion, run headless with `tirion --prompt`. It edits the code and the crew commits what changed | Tirion (Sonar) |
-| **Gatekeeper** | Runs `npm test`, then a fresh `@sonar/scan`, then reads `/api/qualitygates/project_status`. Both green or the change is rejected and reverted by never being pushed | `src/verify.mjs` |
+| **Gatekeeper** | Runs `npm test`, then a fresh `@sonar/scan`, then reads `/api/qualitygates/project_status`. Both green or the change is reverted | `src/verify.mjs` |
 | **Scribe** | Writes the one line for the log that a tired developer can read at 7am | Gemini, via Omega |
 
 The Planner and the Scribe are agents. The Gatekeeper deliberately is not: an
@@ -88,9 +88,14 @@ The crew calls it as `tirion --prompt <brief> --build-provider-profile google
 transcript in `runs/tirion/`.
 
 In this repository the night shift runs itself:
-`.github/workflows/nightshift.yml` fires every ten minutes, runs one cycle, and
-commits the ledger back to `main`. The code fixes land on `nightshift/crew`, so
-`main` never takes a change the gate has not passed.
+`.github/workflows/nightshift.yml` fires every ten minutes and runs one cycle.
+
+A fix becomes a commit only after the tests and the quality gate have both
+passed on the exact tree that would be committed. A rejected fix is reverted,
+not parked: `git checkout -- .` and the reason goes in the log. SonarQube
+Cloud's free plan analyses one branch per project, so the crew verifies on
+`main` and commits there, which also means the dashboard always describes the
+code that is actually on the branch.
 
 ## What is in the repo
 

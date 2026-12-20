@@ -13,7 +13,7 @@ import { loadState, saveState, readLog } from "./state.mjs";
 import { SonarClient } from "./sonar.mjs";
 import { agentSpecs, createCrewModel } from "./model.mjs";
 import { createCrew, createRunner, crewWorkflow } from "./crew.mjs";
-import { syncLedger } from "./gitops.mjs";
+import { prepareBase } from "./gitops.mjs";
 
 const checkpointFile = (dir) => join(dir, "checkpoint.json");
 
@@ -38,8 +38,9 @@ export function readCheckpoint(stateDir) {
   }
 }
 
-export async function runCycle({ cfg = assertReady(loadConfig()), cwd = process.cwd(), model, sonar, persistLedger = true, clock = () => new Date() } = {}) {
+export async function runCycle({ cfg = assertReady(loadConfig()), cwd = process.cwd(), model, sonar, prepare = true, clock = () => new Date() } = {}) {
   const state = loadState(cfg.paths.stateDir, clock().toISOString());
+  if (prepare) prepareBase(cwd, { base: cfg.repo.base });
   const crewModel = model ?? createCrewModel();
   if (!crewModel) throw new Error("no model configured: set GEMINI_API_KEY");
   const specs = agentSpecs(crewModel);
@@ -64,15 +65,7 @@ export async function runCycle({ cfg = assertReady(loadConfig()), cwd = process.
   saveState(cfg.paths.stateDir, state);
   rmSync(checkpointFile(cfg.paths.stateDir), { force: true });
 
-  let ledger = { ok: false, skipped: true };
-  if (persistLedger) {
-    ledger = syncLedger(cwd, {
-      base: cfg.repo.base,
-      paths: cfg.paths,
-      message: `chore(night-shift): ledger after cycle ${state.cycles}`
-    });
-  }
-  return { status: result.status, resumed, cycles: state.cycles, output: result.output, ledger };
+  return { status: result.status, resumed, cycles: state.cycles, output: result.output };
 }
 
 export function renderMorningReport(state, logLines, now = new Date()) {

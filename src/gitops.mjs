@@ -45,6 +45,16 @@ export function commitAll(cwd, message, { run } = {}) {
   return git(cwd, ["commit", "-m", message], opts);
 }
 
+// Start every cycle on the base branch, up to date. The crew commits there, so
+// a stale checkout would turn a good night into a merge conflict.
+export function prepareBase(cwd, { base }, { run } = {}) {
+  const opts = run ? { run } : {};
+  git(cwd, ["fetch", "origin"], opts);
+  const current = git(cwd, ["rev-parse", "--abbrev-ref", "HEAD"], opts);
+  if (current.stdout !== base) git(cwd, ["checkout", base], opts);
+  return git(cwd, ["pull", "--rebase", "origin", base], opts);
+}
+
 export function ensureCrewBranch(cwd, { base, crew }, { run } = {}) {
   const opts = run ? { run } : {};
   const current = git(cwd, ["rev-parse", "--abbrev-ref", "HEAD"], opts);

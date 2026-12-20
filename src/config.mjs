@@ -6,7 +6,7 @@ const DEFAULTS = {
   sonarOrg: "chethankumargs",
   projectKey: "ChethankumarGS_agentic-team",
   baseBranch: "main",
-  crewBranch: "nightshift/crew",
+  crewBranch: "main",
   owner: "ChethankumarGS",
   repo: "agentic-team",
   stateDir: "state",

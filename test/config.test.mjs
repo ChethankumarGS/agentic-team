@@ -6,7 +6,7 @@ test("defaults describe this project", () => {
   const cfg = loadConfig({});
   assert.equal(cfg.sonar.host, "https://sonarcloud.io");
   assert.equal(cfg.sonar.projectKey, "ChethankumarGS_agentic-team");
-  assert.equal(cfg.repo.crew, "nightshift/crew");
+  assert.equal(cfg.repo.crew, "main");
   assert.equal(cfg.crew.maxAttemptsPerIssue, 2);
 });
 

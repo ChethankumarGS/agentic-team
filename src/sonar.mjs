@@ -15,10 +15,11 @@ export function buildIssuesUrl({ host, projectKey, pageSize = 50 }) {
   return url.toString();
 }
 
-export function gateUrl({ host, projectKey, branch }) {
+// SonarQube Cloud's free plan analyses one branch per project, so there is no
+// branch to name: the gate describes the code that was just scanned.
+export function gateUrl({ host, projectKey }) {
   const url = new URL("/api/qualitygates/project_status", host);
   url.searchParams.set("projectKey", projectKey);
-  if (branch) url.searchParams.set("branch", branch);
   return url.toString();
 }
 
@@ -85,8 +86,8 @@ export class SonarClient {
     return (data.issues ?? []).map(normalizeIssue);
   }
 
-  async gate(branch) {
-    const data = await this.#get(gateUrl({ host: this.host, projectKey: this.projectKey, branch }));
+  async gate() {
+    const data = await this.#get(gateUrl({ host: this.host, projectKey: this.projectKey }));
     return gateSummary(data.projectStatus);
   }
 }

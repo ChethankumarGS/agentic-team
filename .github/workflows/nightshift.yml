@@ -64,8 +64,6 @@ jobs:
 
       - name: morning report
         if: always()
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: node src/main.mjs report || true
 
       - name: ledger

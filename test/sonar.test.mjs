@@ -21,9 +21,10 @@ test("issue url asks for unresolved code smells on the project", () => {
   assert.equal(url.searchParams.get("resolved"), "false");
 });
 
-test("gate url carries the branch when there is one", () => {
-  assert.match(gateUrl({ host: "https://sonarcloud.io", projectKey: "p", branch: "nightshift/crew" }), /branch=nightshift%2Fcrew/);
-  assert.doesNotMatch(gateUrl({ host: "https://sonarcloud.io", projectKey: "p" }), /branch=/);
+test("the gate url names the project and nothing else", () => {
+  const url = gateUrl({ host: "https://sonarcloud.io", projectKey: "p" });
+  assert.match(url, /projectKey=p/);
+  assert.doesNotMatch(url, /branch=/);
 });
 
 test("only safe issues in our own source are picked, worst first", () => {
@@ -67,7 +68,7 @@ test("the client sends the token and maps the response", async () => {
   const client = new SonarClient({ host: "https://sonarcloud.io", token: "t", projectKey: "p", fetchImpl });
   const issues = await client.issues();
   assert.equal(issues[0].rule, "javascript:S1481");
-  assert.equal((await client.gate("main")).ok, true);
+  assert.equal((await client.gate()).ok, true);
   assert.equal(calls[0].auth, "Bearer t");
 });
 

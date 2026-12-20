@@ -15,7 +15,7 @@ import {
   tool,
   toolStep
 } from "@future-agi/omega-core";
-import { commitAll, commitMessage, changedFiles, ensureCrewBranch, git } from "./gitops.mjs";
+import { commitAll, commitMessage, changedFiles, git } from "./gitops.mjs";
 import { runTirion, summarizeTirion } from "./tirion.mjs";
 import { runScan, runTests, verdict } from "./verify.mjs";
 import { appendLog, issueKey, markIssue } from "./state.mjs";
@@ -78,7 +78,6 @@ export function createCrew({
     execute: async ({ brief }) => {
       const issue = state.inflight?.issue;
       if (!issue) return { changed: false, reason: "nothing in flight" };
-      ensureCrewBranch(cwd, { base: cfg.repo.base, crew: cfg.repo.crew }, gitOpts);
       const transcriptPath = `${cfg.paths.runsDir}/tirion/${issue.key}.jsonl`;
       const started = clock();
       const run = await runTirionImpl({
@@ -89,16 +88,9 @@ export function createCrew({
       });
       const summary = summarizeTirion(run.stdout ?? "");
       const files = changedFiles(cwd, gitOpts);
-      let commit = null;
-      if (files.length > 0) {
-        const message = commitMessage(issue, summary.lastText.slice(0, 200));
-        const made = commitAll(cwd, message, gitOpts);
-        commit = made.ok ? git(cwd, ["rev-parse", "--short", "HEAD"], gitOpts).stdout : null;
-      }
       return {
         changed: files.length > 0,
         files,
-        commit,
         exitCode: run.exitCode,
         tirionEvents: summary.eventCount,
         tirionTools: summary.tools,
@@ -120,7 +112,7 @@ export function createCrew({
       let scan = { ok: false, skipped: true };
       if (tests.ok) {
         scan = runScanImpl({ cwd, token: cfg.sonar.token, host: cfg.sonar.host, timeoutMs: cfg.crew.scanTimeoutMs });
-        if (scan.ok) gate = await sonar.gate(cfg.repo.crew);
+        if (scan.ok) gate = await sonar.gate();
       }
       const decision = verdict({ tests, gate });
       state.lastVerdict = decision;
@@ -160,8 +152,19 @@ export function createCrew({
       // cheerful sentence from the model can never hide a red gate.
       log(`${status} ${issue.rule} ${issue.component}:${issue.line ?? 0} - ${last.reason}; ${line}`);
       if (last.accepted) {
-        const push = git(cwd, ["push", "-u", "origin", cfg.repo.crew], gitOpts);
-        if (!push.ok) log(`push failed: ${push.stderr.slice(0, 120)}`);
+        // Only now, with both gates green, does the change become a commit.
+        const made = commitAll(cwd, commitMessage(issue, line), gitOpts);
+        if (!made.ok) log(`commit failed: ${made.stderr.slice(0, 120)}`);
+        else {
+          const push = git(cwd, ["push", "origin", `HEAD:${cfg.repo.base}`], gitOpts);
+          if (!push.ok) log(`push failed: ${push.stderr.slice(0, 120)}`);
+        }
+      } else {
+        // A rejected change is reverted, not left lying on the branch for the
+        // next cycle to trip over.
+        const revert = git(cwd, ["checkout", "--", "."], gitOpts);
+        git(cwd, ["clean", "-fd", "src", "test"], gitOpts);
+        if (!revert.ok) log(`revert failed: ${revert.stderr.slice(0, 120)}`);
       }
       state.inflight = null;
       state.lastVerdict = null;

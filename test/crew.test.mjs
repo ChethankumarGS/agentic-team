@@ -39,8 +39,12 @@ function fakeGit(state) {
     if (line === "rev-parse --abbrev-ref HEAD") return { status: 0, stdout: "nightshift/crew", stderr: "" };
     if (line === "rev-parse --short HEAD") return { status: 0, stdout: "abc1234", stderr: "" };
     if (line === "status --porcelain") return { status: 0, stdout: state.dirty ? " M src/a.mjs" : "", stderr: "" };
-    if (line === "push -u origin nightshift/crew") {
+    if (line.startsWith("push origin HEAD:main")) {
       state.pushed = true;
+      return { status: 0, stdout: "", stderr: "" };
+    }
+    if (line.startsWith("commit -m")) {
+      state.committed = true;
       return { status: 0, stdout: "", stderr: "" };
     }
     return { status: 0, stdout: "", stderr: "" };
@@ -58,7 +62,7 @@ function harness({ accept = true, failTests = false, crashAt = null } = {}) {
   const ws = workspace();
   const cfg = cfgFor(ws);
   const state = loadState(ws.stateDir);
-  const gitState = { dirty: false, pushed: false };
+  const gitState = { dirty: false, pushed: false, committed: false };
   const calls = { sonar: 0, tirion: 0, tests: 0, scan: 0 };
   const sonar = {
     async issues() {
@@ -104,7 +108,7 @@ test("a brief names the file, the rule and the constraint", () => {
   assert.match(text, /unused 'helper' variable/);
 });
 
-test("one cycle fixes an issue, logs it honestly and pushes the branch", async () => {
+test("one cycle fixes an issue, commits it and pushes it", async () => {
   const { ws, cfg, state, runner, specs, calls, gitState } = harness();
   const result = await runner.run(crewWorkflow(specs), { input: {} });
   assert.equal(result.status, "succeeded");
@@ -113,6 +117,7 @@ test("one cycle fixes an issue, logs it honestly and pushes the branch", async (
   assert.equal(calls.tests, 1);
   assert.equal(calls.scan, 1);
   assert.equal(gitState.pushed, true);
+  assert.equal(gitState.committed, true);
   assert.equal(state.issues[`${issue.component}:${issue.line}:${issue.rule}`].status, "fixed");
   assert.equal(state.inflight, null);
   const log = readLog(ws.runsDir);
@@ -120,11 +125,12 @@ test("one cycle fixes an issue, logs it honestly and pushes the branch", async (
   assert.match(log[0], /fixed javascript:S1481/);
 });
 
-test("a red quality gate means the fix is not accepted and nothing is pushed", async () => {
+test("a red quality gate means the fix is reverted, not committed", async () => {
   const { ws, cfg, state, runner, specs, gitState } = harness({ accept: false });
   const result = await runner.run(crewWorkflow(specs), { input: {} });
   assert.equal(result.status, "succeeded");
   assert.equal(gitState.pushed, false);
+  assert.equal(gitState.committed, false);
   assert.equal(state.issues[`${issue.component}:${issue.line}:${issue.rule}`].status, "failed");
   assert.match(readLog(ws.runsDir)[0], /failed javascript:S1481 .*quality gate ERROR/);
 });
