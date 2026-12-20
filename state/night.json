@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-12-20T17:22:39.511Z",
-  "cycles": 9,
+  "cycles": 10,
   "issues": {
     "ChethankumarGS_agentic-team:src/gitops.mjs:29:javascript:S8786": {
       "attempts": 1,
@@ -34,15 +34,15 @@
       "updatedAt": "2026-12-20T20:48:10.758Z"
     },
     "cov:src/sonar.mjs": {
-      "attempts": 1,
-      "status": "failed",
-      "note": "coverage did not move (55.9%)",
-      "updatedAt": "2026-12-20T20:55:37.507Z"
+      "attempts": 3,
+      "status": "exhausted",
+      "note": "gave up after 2 attempts: coverage did not move (55.9%)",
+      "updatedAt": "2026-12-20T21:00:35.792Z"
     }
   },
   "flaky": {},
   "inflight": null,
-  "lastCycleAt": "2026-12-20T20:55:37.520Z",
+  "lastCycleAt": "2026-12-20T21:00:35.804Z",
   "lastVerdict": null,
   "coverageNow": 0.5587703435804702,
   "coverageBaseline": 0.5587703435804702
