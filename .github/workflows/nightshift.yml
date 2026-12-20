@@ -25,7 +25,9 @@ concurrency:
 jobs:
   cycle:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # One job is one long shift: it keeps taking cycles until the night is over,
+    # so the crew is genuinely unattended rather than poked awake by a scheduler.
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,13 +56,28 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: printf '%s' "$GEMINI_API_KEY" | tirion auth set google
 
-      - name: one cycle
+      - name: the shift
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: https://sonarcloud.io
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node src/main.mjs cycle
+          SHIFT_HOURS: "5.5"
+        run: |
+          set -u
+          end=$(( $(date +%s) + ${SHIFT_HOURS%.*} * 3600 + 1800 ))
+          cycle=0
+          while [ "$(date +%s)" -lt "$end" ]; do
+            cycle=$((cycle + 1))
+            echo "::group::cycle $cycle at $(date -u +%FT%TZ)"
+            node src/main.mjs cycle || echo "cycle $cycle exited non-zero; the ledger will say why"
+            git add -A runs state
+            git diff --cached --quiet || git commit -m "chore(night-shift): ledger after cycle $cycle"
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git push origin HEAD:main >/dev/null 2>&1 || echo "push skipped"
+            echo "::endgroup::"
+            sleep 30
+          done
 
       - name: morning report
         if: always()
