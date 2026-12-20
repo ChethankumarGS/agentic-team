@@ -1,6 +1,6 @@
 # Morning report
 
-Night of 2026-12-20 · 3.9 hours on shift · 13 cycles
+Night of 2026-12-20 · 4.6 hours on shift · 14 cycles
 
 ## What the crew did
 
@@ -12,11 +12,11 @@ Night of 2026-12-20 · 3.9 hours on shift · 13 cycles
 ## What needs you
 
 - 5 issues could not be fixed safely and were left alone:
-  - cov:src/config.mjs — coverage did not move (55.9%)
   - src/crew.mjs:31:coverage — gave up after 4 attempts: tests failed (1 failing)
   - cov:src/tirion.mjs — gave up after 2 attempts: coverage did not move (55.9%)
   - cov:src/sonar.mjs — gave up after 2 attempts: coverage did not move (55.9%)
   - cov:src/coverage.mjs — gave up after 2 attempts: coverage did not move (55.9%)
+  - cov:src/config.mjs — gave up after 2 attempts: src/config.mjs stayed at 42%
 
 ## The night, in order
 
@@ -36,3 +36,4 @@ Night of 2026-12-20 · 3.9 hours on shift · 13 cycles
 - 2026-12-20 21:05:29Z failed coverage src/coverage.mjs:15 - coverage did not move (55.9%); Failed coverage fix on src/coverage.mjs: coverage dropped to 55.9% and tests failed.
 - 2026-12-20 21:09:11Z failed coverage src/coverage.mjs:15 - coverage did not move (55.9%); Added tests to test/coverage.mjs, failed verification because coverage did not move.
 - 2026-12-20 21:12:47Z failed coverage src/config.mjs:22 - coverage did not move (55.9%); Tests added for src/config.mjs, but coverage remained at 55.9% and verification failed.
+- 2026-12-20 21:51:54Z failed coverage src/config.mjs:22 - src/config.mjs stayed at 42%; Added config tests, but coverage stayed at 42 percent and failed verification.
