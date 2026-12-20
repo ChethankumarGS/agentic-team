@@ -16,14 +16,26 @@ test("changed files are parsed from porcelain", () => {
   assert.deepEqual(changedFiles(".", { run }), ["src/a.mjs", "runs/x.log"]);
 });
 
-test("commitAll stages before it commits", () => {
+test("commitAll stages only code, and only commits when something is staged", () => {
   const calls = [];
   const run = (_cmd, args) => {
     calls.push(args.join(" "));
+    if (args[0] === "diff") return { status: 1, stdout: "", stderr: "" };
     return { status: 0, stdout: "", stderr: "" };
   };
   assert.equal(commitAll(".", "msg", { run }).ok, true);
-  assert.deepEqual(calls, ["add -A", "commit -m msg"]);
+  assert.equal(calls[0], "add -- src test package.json package-lock.json");
+  assert.equal(calls.at(-1), "commit -m msg");
+});
+
+test("an empty change is not a commit", () => {
+  const run = (_cmd, args) => {
+    if (args[0] === "diff") return { status: 0, stdout: "", stderr: "" };
+    return { status: 0, stdout: "", stderr: "" };
+  };
+  const result = commitAll(".", "msg", { run });
+  assert.equal(result.ok, false);
+  assert.match(result.stderr, /nothing to commit/);
 });
 
 test("the crew checks out its own branch instead of working on main", () => {

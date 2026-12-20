@@ -42,10 +42,17 @@ export function changedFiles(cwd, { run } = {}) {
   return parsePorcelain(result.stdout);
 }
 
-export function commitAll(cwd, message, { run } = {}) {
+// Only the code a fix touches is staged. The log, the state and the scanner's
+// scratch files are not part of a code change, and a commit that sweeps them in
+// is a commit nobody can read.
+export const CODE_PATHS = ["src", "test", "package.json", "package-lock.json"];
+
+export function commitAll(cwd, message, { run, paths = CODE_PATHS } = {}) {
   const opts = run ? { run } : {};
-  const staged = git(cwd, ["add", "-A"], opts);
+  const staged = git(cwd, ["add", "--", ...paths], opts);
   if (!staged.ok) return staged;
+  const dirty = git(cwd, ["diff", "--cached", "--quiet"], opts);
+  if (dirty.status === 0) return { ok: false, status: 0, stdout: "", stderr: "nothing to commit" };
   return git(cwd, ["commit", "-m", message], opts);
 }
 

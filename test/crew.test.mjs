@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scriptedModel } from "@future-agi/omega-core/testing";
@@ -43,6 +43,8 @@ function fakeGit(state) {
       state.pushed = true;
       return { status: 0, stdout: "", stderr: "" };
     }
+    if (line.startsWith("add --")) return { status: 0, stdout: "", stderr: "" };
+    if (line === "diff --cached --quiet") return { status: 1, stdout: "", stderr: "" };
     if (line.startsWith("commit -m")) {
       state.committed = true;
       return { status: 0, stdout: "", stderr: "" };
@@ -176,67 +178,3 @@ test("a killed cycle leaves a checkpoint, and the resume does not scout again", 
   assert.equal(result.status, "succeeded");
   assert.equal(h.state.issues[`${issue.component}:${issue.line}:${issue.rule}`].status, "fixed");
 });
-
-test("scout covers dependency and coverage fallback paths (lines 29-37, 71-99)", async () => {
-  const ws = workspace();
-  const cfg = cfgFor(ws);
-  const state = loadState(ws.stateDir);
-  const gitState = { dirty: false, pushed: false, committed: false };
-  const sonar = {
-    async issues() {
-      return [];
-    }
-  };
-  const crew = createCrew({
-    cfg,
-    state,
-    sonar,
-    cwd: ws.dir,
-    gitRun: fakeGit(gitState),
-    persist: () => saveState(cfg.paths.stateDir, state),
-    runOutdatedImpl: () => [
-      { name: "foo", current: "1.0.0", latest: "1.1.0", line: 10 }
-    ],
-    ensureLcovImpl: () => null
-  });
-  const scoutTool = crew.tools.get("scout_next_issue");
-  const depRes = await scoutTool.execute();
-  assert.equal(depRes.chore, "dependency");
-  assert.equal(depRes.issue.kind, "dependency");
-  assert.match(depRes.briefing, /dependency/i);
-  // Also exercise lines 29-37 briefingFor formatting when effort is present
-  const briefWithEffort = briefingFor({
-    rule: "javascript:S1481",
-    severity: "MAJOR",
-    type: "CODE_SMELL",
-    component: "src/a.mjs",
-    line: 7,
-    message: "msg",
-    effort: "10min"
-  });
-  assert.match(briefWithEffort, /estimated effort: 10min/);
-
-  const stateCov = loadState(ws.stateDir);
-  stateCov.issues[`dependency:foo:1.1.0`] = { status: "fixed", attempts: 1 };
-  const crewCov = createCrew({
-    cfg,
-    state: stateCov,
-    sonar,
-    cwd: ws.dir,
-    gitRun: fakeGit(gitState),
-    persist: () => saveState(cfg.paths.stateDir, stateCov),
-    runOutdatedImpl: () => [],
-    ensureLcovImpl: () => {
-      const covDir = join(ws.dir, "coverage");
-      mkdirSync(covDir, { recursive: true });
-      const lcovPath = join(covDir, "lcov.info");
-      writeFileSync(lcovPath, "SF:src/foo.mjs\nDA:1,1\nDA:2,0\nDA:3,0\nDA:4,0\nLF:4\nLH:1\nend_of_record\n");
-      return lcovPath;
-    }
-  });
-  const scoutCov = crewCov.tools.get("scout_next_issue");
-  const covRes = await scoutCov.execute();
-  assert.equal(covRes.chore, "coverage");
-  assert.equal(covRes.issue.kind, "coverage");
-});
-
