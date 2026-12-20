@@ -4,6 +4,18 @@ import { changedFiles, commitAll, commitMessage, ensureCrewBranch, git } from ".
 
 const issue = { component: "src/a.mjs", line: 9, rule: "javascript:S1481", severity: "MAJOR", message: "Remove this unused variable" };
 
+test("dependency commit message includes note and metadata", () => {
+  const depIssue = { kind: "dependency", dependency: { name: "foo", current: "1.0.0", latest: "1.1.0" } };
+  const message = commitMessage(depIssue, "Updated foo.");
+  assert.equal(message, "chore(deps): foo 1.0.0 -> 1.1.0\nUpdated foo.");
+});
+
+test("git command passes stdout, stderr, status and ok", () => {
+  const run = () => ({ status: 0, stdout: "  output  ", stderr: "  err  " });
+  const result = git(".", ["status"], { run });
+  assert.deepEqual(result, { ok: true, stdout: "output", stderr: "err", status: 0 });
+});
+
 test("a commit message says what and why", () => {
   const message = commitMessage(issue, "Removed the unused variable.");
   assert.match(message.split("\n")[0], /^fix\(quality\): Remove this unused variable/);
