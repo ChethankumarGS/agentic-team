@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-12-20T17:22:39.511Z",
-  "cycles": 15,
+  "cycles": 16,
   "issues": {
     "ChethankumarGS_agentic-team:src/gitops.mjs:29:javascript:S8786": {
       "attempts": 1,
@@ -52,71 +52,15 @@
       "updatedAt": "2026-12-20T21:51:54.364Z"
     },
     "cov:src/main.mjs": {
-      "attempts": 1,
-      "status": "failed",
-      "note": "src/main.mjs stayed at 75%",
-      "updatedAt": "2026-12-20T21:58:31.763Z"
+      "attempts": 3,
+      "status": "exhausted",
+      "note": "gave up after 2 attempts: src/main.mjs stayed at 75%",
+      "updatedAt": "2026-12-20T22:01:13.068Z"
     }
   },
   "flaky": {},
-  "inflight": {
-    "issue": {
-      "key": "cov:src/main.mjs",
-      "kind": "coverage",
-      "rule": "coverage",
-      "type": "COVERAGE",
-      "severity": "MINOR",
-      "component": "src/main.mjs",
-      "line": 35,
-      "message": "Cover 35 untested lines in src/main.mjs",
-      "effort": null,
-      "gap": {
-        "file": "src/main.mjs",
-        "found": 140,
-        "hit": 105,
-        "uncovered": [
-          35,
-          36,
-          37,
-          38,
-          39,
-          103,
-          104,
-          105,
-          106,
-          107,
-          108,
-          109,
-          110,
-          111,
-          112,
-          113,
-          114,
-          115,
-          116,
-          117,
-          118,
-          120,
-          121,
-          122,
-          123,
-          124,
-          125,
-          126,
-          131,
-          132,
-          134,
-          136,
-          138,
-          139,
-          140
-        ],
-        "ratio": 0.75
-      }
-    },
-    "startedAt": "2026-12-20T21:59:05.805Z"
-  },
-  "lastCycleAt": "2026-12-20T21:58:31.789Z",
+  "inflight": null,
+  "lastCycleAt": "2026-12-20T22:01:13.081Z",
   "lastVerdict": null,
   "coverageNow": 0.5587703435804702,
   "coverageBaseline": 0.5587703435804702
