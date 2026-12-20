@@ -165,15 +165,24 @@ export function createCrew({
         if (scan.ok) gate = await sonar.gate();
       }
       const decision = verdict({ tests, gate });
-      // A coverage task has a third condition: the number has to move.
+      // A coverage task has a third condition: the file it was aimed at has to
+      // get better. The project-wide number moves with every file, so it can
+      // hide a good test or blame a good one for someone else's regression.
       if (issue.kind === "coverage" && decision.accepted) {
         const lcovPath = join(cwd, "coverage", "lcov.info");
-        const total = existsSync(lcovPath) ? totalCoverage(parseLcov(readFileSync(lcovPath, "utf8"))) : null;
-        if (total !== null && state.coverageBaseline !== undefined && total <= state.coverageBaseline) {
+        const files = existsSync(lcovPath) ? parseLcov(readFileSync(lcovPath, "utf8")) : [];
+        const target = files.find((entry) => entry.file === issue.component);
+        const before = issue.gap?.ratio ?? 0;
+        if (target === undefined) {
           decision.accepted = false;
-          decision.reason = `coverage did not move (${(total * 100).toFixed(1)}%)`;
+          decision.reason = `no coverage report for ${issue.component}`;
+        } else if (target.ratio <= before) {
+          decision.accepted = false;
+          decision.reason = `${issue.component} stayed at ${(target.ratio * 100).toFixed(0)}%`;
+        } else {
+          decision.reason = `${issue.component} ${(before * 100).toFixed(0)}% -> ${(target.ratio * 100).toFixed(0)}%, tests green, quality gate green`;
+          state.coverageNow = totalCoverage(files);
         }
-        state.coverageNow = total;
       }
       state.lastVerdict = decision;
       persist();
