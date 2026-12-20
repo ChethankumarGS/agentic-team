@@ -49,3 +49,10 @@ test("the log is timestamped and readable", () => {
   assert.equal(lines.length, 1);
   assert.match(lines[0], /^2026-12-21 02:14:00Z fixed javascript:S1234/);
 });
+
+test("a coverage gap keeps one key even when its line moves", () => {
+  const first = issueKey({ kind: "coverage", key: "cov:src/a.mjs", component: "src/a.mjs", line: 31, rule: "coverage" });
+  const later = issueKey({ kind: "coverage", key: "cov:src/a.mjs", component: "src/a.mjs", line: 44, rule: "coverage" });
+  assert.equal(first, "cov:src/a.mjs");
+  assert.equal(first, later);
+});

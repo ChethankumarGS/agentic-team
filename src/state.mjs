@@ -46,8 +46,10 @@ export function saveState(dir, state) {
 }
 
 export function issueKey(issue) {
-  // A dependency update has no file and line, so it brings its own key.
-  if (issue.kind === "dependency") return issue.key;
+  // A dependency update has no file and line, and a coverage gap moves as soon
+  // as somebody writes a test, so both bring their own stable key. Without it
+  // the crew would keep retrying the same file under a new key all night.
+  if (issue.kind === "dependency" || issue.kind === "coverage") return issue.key;
   return `${issue.component}:${issue.line ?? 0}:${issue.rule}`;
 }
 
