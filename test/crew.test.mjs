@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scriptedModel } from "@future-agi/omega-core/testing";
@@ -185,4 +185,70 @@ test("a second attempt is told how the first one failed", () => {
   assert.match(brief, /did not pass: tests failed \(1 failing\)/);
   assert.equal(withHistory("do the thing", undefined), "do the thing");
   assert.equal(withHistory("do the thing", { attempts: 0 }), "do the thing");
+});
+
+test("scout picks dependency chore when quality queue is empty", async () => {
+  const ws = workspace();
+  const cfg = cfgFor(ws);
+  const state = loadState(ws.stateDir);
+  const crew = createCrew({
+    cfg,
+    state,
+    sonar: { issues: async () => [] },
+    cwd: ws.dir,
+    runOutdatedImpl: () => [{ name: "foo", current: "1.0.0", wanted: "1.1.0", latest: "1.1.0", type: "dependencies" }],
+    persist: () => {}
+  });
+  const res = await crew.tools.get("scout_next_issue").execute({});
+  assert.equal(res.found, true);
+  assert.equal(res.chore, "dependency");
+  assert.equal(res.issue.kind, "dependency");
+});
+
+test("scout picks coverage gap chore when quality and dependency queues are empty", async () => {
+  const ws = workspace();
+  const cfg = cfgFor(ws);
+  const state = loadState(ws.stateDir);
+  const crew = createCrew({
+    cfg,
+    state,
+    sonar: { issues: async () => [] },
+    cwd: ws.dir,
+    runOutdatedImpl: () => [],
+    ensureLcovImpl: () => {
+      const lcovDir = join(ws.dir, "coverage");
+      mkdirSync(lcovDir, { recursive: true });
+      const lcovPath = join(lcovDir, "lcov.info");
+      writeFileSync(lcovPath, "SF:src/b.mjs\nDA:1,0\nDA:2,0\nDA:3,0\nDA:4,1\nLF:4\nLH:1\nend_of_record\n");
+      return lcovPath;
+    },
+    persist: () => {}
+  });
+  const res = await crew.tools.get("scout_next_issue").execute({});
+  assert.equal(res.found, true);
+  assert.equal(res.chore, "coverage");
+  assert.equal(res.issue.kind, "coverage");
+});
+
+test("scout returns not found when all queues are empty", async () => {
+  const ws = workspace();
+  const cfg = cfgFor(ws);
+  const state = loadState(ws.stateDir);
+  const crew = createCrew({
+    cfg,
+    state,
+    sonar: { issues: async () => [] },
+    cwd: ws.dir,
+    runOutdatedImpl: () => [],
+    ensureLcovImpl: () => {
+      const lcovDir = join(ws.dir, "coverage");
+      mkdirSync(lcovDir, { recursive: true });
+      const lcovPath = join(lcovDir, "lcov.info");
+      writeFileSync(lcovPath, "");
+      return lcovPath;
+    },
+    persist: () => {}
+  });
+  const res = await crew.tools.get("scout_next_issue").execute({});
+  assert.equal(res.found, false);
 });
