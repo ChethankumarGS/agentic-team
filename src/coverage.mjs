@@ -62,11 +62,23 @@ export function gapIssue(gap) {
   };
 }
 
-export function gapBriefing(gap) {
+// The uncovered lines themselves, so the brief says what nobody has run rather
+// than naming a line number and hoping.
+export function uncoveredSnippets(source, gap, limit = 12) {
+  const lines = String(source).split("\n");
+  return gap.uncovered
+    .slice(0, limit)
+    .map((lineNo) => `${lineNo}: ${(lines[lineNo - 1] ?? "").trim()}`)
+    .filter((entry) => entry.split(": ")[1] !== "");
+}
+
+export function gapBriefing(gap, source = "") {
+  const snippets = source ? uncoveredSnippets(source, gap) : [];
   return [
     `Coverage gap: ${gap.file}`,
     `covered: ${gap.hit} of ${gap.found} lines (${Math.round(gap.ratio * 100)}%)`,
     `untested lines: ${gap.uncovered.slice(0, 25).join(", ")}`,
+    ...(snippets.length > 0 ? ["never executed:", ...snippets] : []),
     "Write tests in the matching file under test/ that exercise those lines.",
     "Constraints: change nothing under src/, add no dependencies, do not delete or weaken an existing test,",
     "and keep the new tests fast and offline. Name the test after the behaviour it pins down.",

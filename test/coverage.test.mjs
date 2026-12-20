@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { gapBriefing, gapIssue, parseLcov, pickCoverageGap, totalCoverage } from "../src/coverage.mjs";
+import { gapBriefing, gapIssue, parseLcov, pickCoverageGap, totalCoverage, uncoveredSnippets } from "../src/coverage.mjs";
 
 const lcov = [
   "SF:src/a.mjs",
@@ -50,4 +50,14 @@ test("a gap becomes an issue and a brief that keeps the crew out of src", () => 
   const brief = gapBriefing(pickCoverageGap(parseLcov(lcov))[0]);
   assert.match(brief, /untested lines: 2, 3, 4/);
   assert.match(brief, /change nothing under src\//);
+});
+
+test("the brief shows the lines nobody has run", () => {
+  const source = ["export function a() {", "  return 1;", "}", "export function b() {", "  return 2;", "}"].join("\n");
+  const gap = { file: "src/a.mjs", hit: 1, found: 6, ratio: 0.16, uncovered: [4, 5, 6] };
+  const brief = gapBriefing(gap, source);
+  assert.match(brief, /never executed:/);
+  assert.match(brief, /4: export function b\(\) \{/);
+  assert.deepEqual(uncoveredSnippets(source, gap).length, 3);
+  assert.deepEqual(uncoveredSnippets("", gap), []);
 });

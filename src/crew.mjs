@@ -32,6 +32,14 @@ export function withHistory(briefing, previous) {
   return `${briefing}\n\nThis was attempted before and did not pass: ${previous.note || "no reason recorded"}. Do not repeat that attempt.`;
 }
 
+function safeRead(path) {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return "";
+  }
+}
+
 export function briefingFor(issue) {
   return [
     `SonarQube ${issue.rule} (${issue.severity}, ${issue.type})`,
@@ -106,7 +114,7 @@ export function createCrew({
         return {
           found: true,
           issue: covTask,
-          briefing: withHistory(gapBriefing(gap), previousCoverage),
+          briefing: withHistory(gapBriefing(gap, safeRead(join(cwd, gap.file))), previousCoverage),
           openIssues: issues.length,
           chore: "coverage"
         };
