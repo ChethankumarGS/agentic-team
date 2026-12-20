@@ -1,25 +1,17 @@
 {
   "version": 1,
   "startedAt": "2026-12-20T17:22:39.511Z",
-  "cycles": 0,
-  "issues": {},
-  "flaky": {},
-  "inflight": {
-    "issue": {
-      "key": "AaKUdul2Pz3OZibHo9HG",
-      "rule": "javascript:S8786",
-      "type": "CODE_SMELL",
-      "severity": "MAJOR",
-      "component": "ChethankumarGS_agentic-team:src/gitops.mjs",
-      "line": 29,
-      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
-      "effort": "20min"
-    },
-    "startedAt": "2026-12-20T17:22:40.635Z"
+  "cycles": 1,
+  "issues": {
+    "ChethankumarGS_agentic-team:src/gitops.mjs:29:javascript:S8786": {
+      "attempts": 1,
+      "status": "fixed",
+      "note": "tests green, quality gate green",
+      "updatedAt": "2026-12-20T17:23:32.884Z"
+    }
   },
-  "lastCycleAt": null,
-  "lastVerdict": {
-    "accepted": true,
-    "reason": "tests green, quality gate green"
-  }
+  "flaky": {},
+  "inflight": null,
+  "lastCycleAt": "2026-12-20T17:23:34.360Z",
+  "lastVerdict": null
 }
