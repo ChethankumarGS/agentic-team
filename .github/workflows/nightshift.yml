@@ -71,9 +71,13 @@ jobs:
             cycle=$((cycle + 1))
             echo "::group::cycle $cycle at $(date -u +%FT%TZ)"
             node src/main.mjs cycle || echo "cycle $cycle exited non-zero; the ledger will say why"
+            # Land the ledger on top of whatever main is now, without ever
+            # leaving the checkout in a half-rebased state that stops the night.
+            git fetch -q origin main || true
+            git rebase --abort >/dev/null 2>&1 || true
+            git reset --soft origin/main || true
             git add -A runs state
-            git diff --cached --quiet || git commit -m "chore(night-shift): ledger after cycle $cycle"
-            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            git diff --cached --quiet || git commit -q -m "chore(night-shift): ledger after cycle $cycle"
             git push origin HEAD:main >/dev/null 2>&1 || echo "push skipped"
             echo "::endgroup::"
             sleep 30
