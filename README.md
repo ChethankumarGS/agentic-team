@@ -10,12 +10,18 @@ in `runs/night-shift.log`, and leaves a morning report.
 
 Nothing merges because an agent said it was fine. The gate is code.
 
-## The chore
+## The chores
 
 Tech debt on a real repo, the one you are reading. It is the job nobody on a
-small team does: the code smells SonarQube keeps reporting, night after night,
-that nobody has time for. The crew does one per cycle, on its own branch, and
-stops when the queue is clean.
+small team does: the code smells SonarQube keeps reporting, the dependency that
+has been three patch versions behind since spring, the file nobody ever wrote a
+test for. The crew takes one per cycle, in this order:
+
+1. **Quality** - an open SonarQube code smell in `src/`.
+2. **Dependencies** - one package that is behind, same major version only. A
+   major bump can change an API, and guessing at 3am is how a night goes wrong.
+3. **Coverage** - the least-tested file in `src/`, from the coverage report the
+   last scan produced. There is always a least-tested file.
 
 Why it is worth leaving running: every accepted fix is a commit with the rule,
 the file and the reason in the message, and every rejected one is a line in the
@@ -26,7 +32,7 @@ whether to trust the branch.
 
 | Agent | Job | Backed by |
 | --- | --- | --- |
-| **Scout** | Reads the open SonarQube issues and picks the next safe one: code smells only, in `src/`, worst severity first, never a rule it cannot verify | `src/sonar.mjs` |
+| **Scout** | Picks the next job: an open SonarQube code smell in `src/`, else a behind dependency, else the least-tested file | `src/sonar.mjs`, `src/deps.mjs`, `src/coverage.mjs` |
 | **Planner** | Turns the issue into a brief for a coding agent: what is wrong, what to change, and the constraints (change nothing else, keep behaviour, no new dependencies, never edit a test to make it pass) | Gemini, via Omega |
 | **Fixer** | Tirion, run headless with `tirion --prompt`. It edits the code and the crew commits what changed | Tirion (Sonar) |
 | **Gatekeeper** | Runs `npm test`, then a fresh `@sonar/scan`, then reads `/api/qualitygates/project_status`. Both green or the change is reverted | `src/verify.mjs` |

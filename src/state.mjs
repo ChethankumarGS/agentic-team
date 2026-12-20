@@ -46,6 +46,8 @@ export function saveState(dir, state) {
 }
 
 export function issueKey(issue) {
+  // A dependency update has no file and line, so it brings its own key.
+  if (issue.kind === "dependency") return issue.key;
   return `${issue.component}:${issue.line ?? 0}:${issue.rule}`;
 }
 

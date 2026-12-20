@@ -14,6 +14,7 @@ import { SonarClient } from "./sonar.mjs";
 import { agentSpecs, createCrewModel } from "./model.mjs";
 import { createCrew, createRunner, crewWorkflow } from "./crew.mjs";
 import { prepareBase } from "./gitops.mjs";
+import { ensureLcov } from "./coverage.mjs";
 
 const checkpointFile = (dir) => join(dir, "checkpoint.json");
 
@@ -50,6 +51,7 @@ export async function runCycle({ cfg = assertReady(loadConfig()), cwd = process.
     state,
     sonar: client,
     cwd,
+    ensureLcovImpl: (dir) => ensureLcov(dir),
     persist: () => saveState(cfg.paths.stateDir, state),
     clock
   });

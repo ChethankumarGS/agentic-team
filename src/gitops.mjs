@@ -14,6 +14,10 @@ export function git(cwd, args, { run = spawnSync } = {}) {
 }
 
 export function commitMessage(issue, note = "") {
+  if (issue.kind === "dependency") {
+    const dep = issue.dependency;
+    return [`chore(deps): ${dep.name} ${dep.current} -> ${dep.latest}`, "", note].filter(Boolean).join("\n");
+  }
   const where = `${issue.component}${issue.line ? `:${issue.line}` : ""}`;
   const subject = `fix(quality): ${issue.message.replace(/\s+/g, " ").slice(0, 60)}`;
   return [subject, "", `SonarQube ${issue.rule} (${issue.severity}) at ${where}.`, note].filter(Boolean).join("\n");

@@ -20,6 +20,10 @@ import { runTirion, summarizeTirion } from "./tirion.mjs";
 import { runScan, runTests, verdict } from "./verify.mjs";
 import { appendLog, issueKey, markIssue } from "./state.mjs";
 import { pickSafeIssues } from "./sonar.mjs";
+import { depBriefing, depIssue, pickDependency, runOutdated } from "./deps.mjs";
+import { gapBriefing, gapIssue, parseLcov, pickCoverageGap, totalCoverage } from "./coverage.mjs";
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
 
 export function briefingFor(issue) {
   return [
@@ -43,6 +47,8 @@ export function createCrew({
   runTestsImpl = runTests,
   runScanImpl = runScan,
   gitRun,
+  runOutdatedImpl = runOutdated,
+  ensureLcovImpl = () => null,
   persist = () => {},
   clock = () => new Date()
 }) {
@@ -61,10 +67,33 @@ export function createCrew({
           .map(([k]) => k)
       );
       const [issue] = pickSafeIssues(issues, { handled, limit: 1 });
-      if (!issue) {
-        state.inflight = null;
-        return { found: false, openIssues: issues.length };
+      if (issue) {
+        state.inflight = { issue, startedAt: clock().toISOString() };
+        persist();
+        return { found: true, issue, briefing: briefingFor(issue), openIssues: issues.length, chore: "quality" };
       }
+      // The issue queue is empty, so the crew moves to its second chore: one
+      // dependency that is behind, in the same major version.
+      const [dep] = pickDependency(runOutdatedImpl(cwd), { handled, limit: 1 });
+      if (!dep) {
+        // Third chore: the least-tested file, from the coverage report the last
+        // scan produced. There is always one.
+        const lcovPath = ensureLcovImpl(cwd) ?? join(cwd, "coverage", "lcov.info");
+        const gaps = existsSync(lcovPath) ? pickCoverageGap(parseLcov(readFileSync(lcovPath, "utf8")), { handled }) : [];
+        const [gap] = gaps;
+        if (!gap) {
+          state.inflight = null;
+          return { found: false, openIssues: issues.length };
+        }
+        const covTask = gapIssue(gap);
+        state.inflight = { issue: covTask, startedAt: clock().toISOString() };
+        persist();
+        return { found: true, issue: covTask, briefing: gapBriefing(gap), openIssues: issues.length, chore: "coverage" };
+      }
+      const depTask = depIssue(dep);
+      state.inflight = { issue: depTask, startedAt: clock().toISOString() };
+      persist();
+      return { found: true, issue: depTask, briefing: depBriefing(dep), openIssues: issues.length, chore: "dependency" };
       state.inflight = { issue, startedAt: clock().toISOString() };
       persist();
       return { found: true, issue, briefing: briefingFor(issue), openIssues: issues.length };
@@ -115,6 +144,16 @@ export function createCrew({
         if (scan.ok) gate = await sonar.gate();
       }
       const decision = verdict({ tests, gate });
+      // A coverage task has a third condition: the number has to move.
+      if (issue.kind === "coverage" && decision.accepted) {
+        const lcovPath = join(cwd, "coverage", "lcov.info");
+        const total = existsSync(lcovPath) ? totalCoverage(parseLcov(readFileSync(lcovPath, "utf8"))) : null;
+        if (total !== null && state.coverageBaseline !== undefined && total <= state.coverageBaseline) {
+          decision.accepted = false;
+          decision.reason = `coverage did not move (${(total * 100).toFixed(1)}%)`;
+        }
+        state.coverageNow = total;
+      }
       state.lastVerdict = decision;
       persist();
       return {
@@ -146,6 +185,9 @@ export function createCrew({
       const attempts = state.issues[issueKey(issue)].attempts;
       if (!last.accepted && attempts >= cfg.crew.maxAttemptsPerIssue) {
         markIssue(state, issue, "exhausted", `gave up after ${attempts} attempts: ${last.reason}`);
+      }
+      if (status === "fixed" && issue.kind === "coverage" && typeof state.coverageNow === "number") {
+        state.coverageBaseline = state.coverageNow;
       }
       const line = (note || "").trim().replace(/\s+/g, " ").slice(0, 140) || status;
       // The verdict goes in the log first and the agent's words after it, so a
