@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scriptedModel } from "@future-agi/omega-core/testing";
@@ -178,3 +178,60 @@ test("a killed cycle leaves a checkpoint, and the resume does not scout again", 
   assert.equal(result.status, "succeeded");
   assert.equal(h.state.issues[`${issue.component}:${issue.line}:${issue.rule}`].status, "fixed");
 });
+
+test("scout picks dependency chore when issue queue is empty", async () => {
+  const ws = workspace();
+  const cfg = cfgFor(ws);
+  const state = loadState(ws.stateDir);
+  const sonar = {
+    async issues() {
+      return [];
+    }
+  };
+  const crew = createCrew({
+    cfg,
+    state,
+    sonar,
+    cwd: ws.dir,
+    runOutdatedImpl: () => [{ name: "express", current: "4.18.1", wanted: "4.18.2", latest: "4.18.2" }]
+  });
+  const scoutTool = crew.tools.get("scout_next_issue");
+  const result = await scoutTool.execute();
+  assert.equal(result.found, true);
+  assert.equal(result.chore, "dependency");
+  assert.equal(result.issue.kind, "dependency");
+  assert.equal(result.issue.dependency.name, "express");
+});
+
+test("scout picks coverage chore when issue queue and dependencies are empty", async () => {
+  const ws = workspace();
+  const cfg = cfgFor(ws);
+  const state = loadState(ws.stateDir);
+  const sonar = {
+    async issues() {
+      return [];
+    }
+  };
+  const crew = createCrew({
+    cfg,
+    state,
+    sonar,
+    cwd: ws.dir,
+    runOutdatedImpl: () => [],
+    ensureLcovImpl: () => {
+      // create lcov.info file with uncovered lines in src/b.mjs
+      const covDir = join(ws.dir, "coverage");
+      mkdirSync(covDir, { recursive: true });
+      const lcovPath = join(covDir, "lcov.info");
+      writeFileSync(lcovPath, "SF:src/b.mjs\nDA:29,0\nDA:30,0\nDA:31,0\nDA:32,0\nDA:33,0\nDA:34,0\nDA:35,0\nDA:36,0\nDA:37,0\nLF:9\nLH:0\nend_of_record\n");
+      return lcovPath;
+    }
+  });
+  const scoutTool = crew.tools.get("scout_next_issue");
+  const result = await scoutTool.execute();
+  assert.equal(result.found, true);
+  assert.equal(result.chore, "coverage");
+  assert.equal(result.issue.kind, "coverage");
+  assert.equal(result.issue.component, "src/b.mjs");
+});
+
