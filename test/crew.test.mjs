@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scriptedModel } from "@future-agi/omega-core/testing";
-import { createCrew, createRunner, crewWorkflow, briefingFor } from "../src/crew.mjs";
+import { createCrew, createRunner, crewWorkflow, briefingFor, withHistory } from "../src/crew.mjs";
 import { checkpointSaver, readCheckpoint } from "../src/main.mjs";
 import { loadState, saveState, readLog } from "../src/state.mjs";
 
@@ -177,4 +177,12 @@ test("a killed cycle leaves a checkpoint, and the resume does not scout again", 
   const result = await resumed.resume(crewWorkflow(h.specs), { input: saved.checkpoint.state.input ?? {} }, { checkpoint: saved.checkpoint });
   assert.equal(result.status, "succeeded");
   assert.equal(h.state.issues[`${issue.component}:${issue.line}:${issue.rule}`].status, "fixed");
+});
+
+test("a second attempt is told how the first one failed", () => {
+  const brief = withHistory("do the thing", { attempts: 1, note: "tests failed (1 failing)" });
+  assert.match(brief, /do the thing/);
+  assert.match(brief, /did not pass: tests failed \(1 failing\)/);
+  assert.equal(withHistory("do the thing", undefined), "do the thing");
+  assert.equal(withHistory("do the thing", { attempts: 0 }), "do the thing");
 });

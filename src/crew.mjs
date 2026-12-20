@@ -25,6 +25,13 @@ import { gapBriefing, gapIssue, parseLcov, pickCoverageGap, totalCoverage } from
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
+// A second attempt at the same job is only worth making if it knows how the
+// first one failed.
+export function withHistory(briefing, previous) {
+  if (!previous || previous.attempts === 0) return briefing;
+  return `${briefing}\n\nThis was attempted before and did not pass: ${previous.note || "no reason recorded"}. Do not repeat that attempt.`;
+}
+
 export function briefingFor(issue) {
   return [
     `SonarQube ${issue.rule} (${issue.severity}, ${issue.type})`,
@@ -68,9 +75,16 @@ export function createCrew({
       );
       const [issue] = pickSafeIssues(issues, { handled, limit: 1 });
       if (issue) {
+        const previous = state.issues[issueKey(issue)];
         state.inflight = { issue, startedAt: clock().toISOString() };
         persist();
-        return { found: true, issue, briefing: briefingFor(issue), openIssues: issues.length, chore: "quality" };
+        return {
+          found: true,
+          issue,
+          briefing: withHistory(briefingFor(issue), previous),
+          openIssues: issues.length,
+          chore: "quality"
+        };
       }
       // The issue queue is empty, so the crew moves to its second chore: one
       // dependency that is behind, in the same major version.
@@ -86,9 +100,16 @@ export function createCrew({
           return { found: false, openIssues: issues.length };
         }
         const covTask = gapIssue(gap);
+        const previousCoverage = state.issues[issueKey(covTask)];
         state.inflight = { issue: covTask, startedAt: clock().toISOString() };
         persist();
-        return { found: true, issue: covTask, briefing: gapBriefing(gap), openIssues: issues.length, chore: "coverage" };
+        return {
+          found: true,
+          issue: covTask,
+          briefing: withHistory(gapBriefing(gap), previousCoverage),
+          openIssues: issues.length,
+          chore: "coverage"
+        };
       }
       const depTask = depIssue(dep);
       state.inflight = { issue: depTask, startedAt: clock().toISOString() };
