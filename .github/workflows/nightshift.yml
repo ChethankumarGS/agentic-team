@@ -105,4 +105,5 @@ jobs:
         run: bash scripts/shift.sh
       - name: close the night
         if: always()
-        run: node scripts/note.mjs "shift ended: run $GITHUB_RUN_ID finished both segments; nothing outside the crew touched it"
+        run: |
+          node scripts/note.mjs "shift ended. run $GITHUB_RUN_ID finished both segments, and nothing outside the crew touched it."
