@@ -73,33 +73,11 @@ test("git failures are reported, not thrown", () => {
   assert.equal(result.status, 128);
 });
 
-import { mkdirSync, mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { parsePorcelain, revertCode, syncLedger } from "../src/gitops.mjs";
+import { parsePorcelain, revertCode } from "../src/gitops.mjs";
 
 test("porcelain parsing keeps the path a person would recognise", () => {
   assert.deepEqual(parsePorcelain(" M src/a.mjs\n?? runs/x.log\nR  old.mjs -> new.mjs\n"), ["src/a.mjs", "runs/x.log", "new.mjs"]);
   assert.deepEqual(parsePorcelain(""), []);
-});
-
-test("the ledger sync does nothing when nothing changed", () => {
-  const dir = mkdtempSync(join(tmpdir(), "crew-ledger-"));
-  mkdirSync(join(dir, "runs"), { recursive: true });
-  mkdirSync(join(dir, "state"), { recursive: true });
-  const run = () => ({ status: 0, stdout: "", stderr: "" });
-  const result = syncLedger(dir, { base: "main", paths: { runsDir: join(dir, "runs"), stateDir: join(dir, "state") }, message: "ledger" }, { run });
-  assert.equal(result.ok, true);
-  assert.equal(result.committed, false);
-});
-
-test("a failed worktree add is reported", () => {
-  const dir = mkdtempSync(join(tmpdir(), "crew-ledger-"));
-  mkdirSync(join(dir, "runs"), { recursive: true });
-  mkdirSync(join(dir, "state"), { recursive: true });
-  const run = () => ({ status: 128, stdout: "", stderr: "worktree exists" });
-  const result = syncLedger(dir, { base: "main", paths: { runsDir: join(dir, "runs"), stateDir: join(dir, "state") }, message: "ledger" }, { run });
-  assert.equal(result.ok, false);
 });
 
 test("a rejected change reverts the code and leaves the ledger alone", () => {

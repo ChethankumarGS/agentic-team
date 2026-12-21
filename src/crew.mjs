@@ -123,9 +123,6 @@ export function createCrew({
       state.inflight = { issue: depTask, startedAt: clock().toISOString() };
       persist();
       return { found: true, issue: depTask, briefing: depBriefing(dep), openIssues: issues.length, chore: "dependency" };
-      state.inflight = { issue, startedAt: clock().toISOString() };
-      persist();
-      return { found: true, issue, briefing: briefingFor(issue), openIssues: issues.length };
     }
   });
 
