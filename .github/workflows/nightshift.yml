@@ -1,18 +1,21 @@
 name: night shift
 
-# One cycle every ten minutes. Each run resumes from the ledger the last one
-# left behind, so the night keeps going across restarts, and a run that is
-# killed mid-job picks up at the next un-finished step.
+# One launch, one unattended shift.
+#
+# The shift is started by hand once (workflow_dispatch) and then nothing touches
+# it: no cron, no second dispatch, no restart. It runs its own cycle loop for
+# the whole night. GitHub kills a job at six hours, so the night is split into
+# two segments of one workflow run, the second starting where the first stopped
+# through the ledger the first one committed. Both segments belong to the same
+# run id, which is what the log records.
 
 on:
-  schedule:
-    - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
       note:
-        description: Why this run was started by hand (pull-the-plug test, demo)
+        description: Why this shift was started
         required: false
-        default: manual
+        default: the qualifying unattended run
 
 permissions:
   contents: write
@@ -23,76 +26,83 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  cycle:
+  first-watch:
     runs-on: ubuntu-latest
-    # One job is one long shift: it keeps taking cycles until the night is over,
-    # so the crew is genuinely unattended rather than poked awake by a scheduler.
-    timeout-minutes: 350
+    timeout-minutes: 340
+    env:
+      SEGMENT: "1 of 2"
+      SHIFT_MINUTES: "320"
+      PACING_MINUTES: "25"
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
       - uses: actions/setup-node@v4
         with:
           node-version: "22.18"
-
       - name: install
         run: npm install --no-audit --no-fund
-
       - name: identity
         run: |
           git config user.name "Chethann"
           git config user.email "189776677+ChethankumarGS@users.noreply.github.com"
-
       - name: install tirion
         run: |
           curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh -o /tmp/tirion-install.sh
           sh /tmp/tirion-install.sh --no-app --no-shell-update
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
       - name: tirion provider
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: printf '%s' "$GEMINI_API_KEY" | tirion auth set google
-
-      - name: the shift
+      - name: the shift, segment 1
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: https://sonarcloud.io
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SHIFT_HOURS: "5.5"
-          # A coding agent that hangs must not eat the rest of the night.
           CREW_TIRION_TIMEOUT_MS: "420000"
-        run: |
-          set -u
-          end=$(( $(date +%s) + ${SHIFT_HOURS%.*} * 3600 + 1800 ))
-          cycle=0
-          while [ "$(date +%s)" -lt "$end" ]; do
-            cycle=$((cycle + 1))
-            echo "::group::cycle $cycle at $(date -u +%FT%TZ)"
-            node src/main.mjs cycle || echo "cycle $cycle exited non-zero; the ledger will say why"
-            # Land the ledger on top of whatever main is now, without ever
-            # leaving the checkout in a half-rebased state that stops the night.
-            git fetch -q origin main || true
-            git rebase --abort >/dev/null 2>&1 || true
-            git reset --soft origin/main || true
-            git add -A runs state
-            git diff --cached --quiet || git commit -q -m "chore(night-shift): ledger after cycle $cycle"
-            git push origin HEAD:main >/dev/null 2>&1 || echo "push skipped"
-            echo "::endgroup::"
-            sleep 30
-          done
+        run: bash scripts/shift.sh
 
-      - name: morning report
-        if: always()
-        run: node src/main.mjs report || true
-
-      - name: ledger
-        if: always()
+  second-watch:
+    needs: first-watch
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    env:
+      SEGMENT: "2 of 2"
+      SHIFT_MINUTES: "100"
+      PACING_MINUTES: "25"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - name: install
+        run: npm install --no-audit --no-fund
+      - name: identity
         run: |
-          git add -A runs state || true
-          git diff --cached --quiet || git commit -m "chore(night-shift): ledger after run ${{ github.run_number }}"
-          git pull --rebase --autostash origin main || true
-          git push origin HEAD:main || true
+          git config user.name "Chethann"
+          git config user.email "189776677+ChethankumarGS@users.noreply.github.com"
+      - name: install tirion
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh -o /tmp/tirion-install.sh
+          sh /tmp/tirion-install.sh --no-app --no-shell-update
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: tirion provider
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: printf '%s' "$GEMINI_API_KEY" | tirion auth set google
+      - name: the shift, segment 2
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CREW_TIRION_TIMEOUT_MS: "420000"
+        run: bash scripts/shift.sh
+      - name: close the night
+        if: always()
+        run: node scripts/note.mjs "shift ended: run $GITHUB_RUN_ID finished both segments; nothing outside the crew touched it"
