@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-12-21T02:40:50.765Z",
-  "cycles": 4,
+  "cycles": 5,
   "issues": {
     "cov:src/crew.mjs": {
       "attempts": 3,
@@ -14,10 +14,16 @@
       "status": "exhausted",
       "note": "gave up after 2 attempts: src/tirion.mjs stayed at 25%",
       "updatedAt": "2026-12-21T18:11:27.148Z"
+    },
+    "cov:src/gitops.mjs": {
+      "attempts": 1,
+      "status": "failed",
+      "note": "src/gitops.mjs stayed at 36%",
+      "updatedAt": "2026-12-21T18:41:27.117Z"
     }
   },
   "flaky": {},
   "inflight": null,
-  "lastCycleAt": "2026-12-21T18:11:27.162Z",
+  "lastCycleAt": "2026-12-21T18:41:27.131Z",
   "lastVerdict": null
 }
