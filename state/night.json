@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-12-21T02:40:50.765Z",
-  "cycles": 5,
+  "cycles": 6,
   "issues": {
     "cov:src/crew.mjs": {
       "attempts": 3,
@@ -16,14 +16,14 @@
       "updatedAt": "2026-12-21T18:11:27.148Z"
     },
     "cov:src/gitops.mjs": {
-      "attempts": 1,
-      "status": "failed",
-      "note": "src/gitops.mjs stayed at 36%",
-      "updatedAt": "2026-12-21T18:41:27.117Z"
+      "attempts": 3,
+      "status": "exhausted",
+      "note": "gave up after 2 attempts: src/gitops.mjs stayed at 36%",
+      "updatedAt": "2026-12-21T19:03:44.347Z"
     }
   },
   "flaky": {},
   "inflight": null,
-  "lastCycleAt": "2026-12-21T18:41:27.131Z",
+  "lastCycleAt": "2026-12-21T19:03:44.362Z",
   "lastVerdict": null
 }
