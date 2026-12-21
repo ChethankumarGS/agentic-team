@@ -1,6 +1,6 @@
 # Morning report
 
-Night of 2026-12-20 · 4.6 hours on shift · 15 cycles
+Night of 2026-12-20 · 6.9 hours on shift · 18 cycles
 
 ## What the crew did
 
@@ -11,13 +11,14 @@ Night of 2026-12-20 · 4.6 hours on shift · 15 cycles
 
 ## What needs you
 
-- 6 issues could not be fixed safely and were left alone:
-  - cov:src/main.mjs — src/main.mjs stayed at 75%
+- 7 issues could not be fixed safely and were left alone:
   - src/crew.mjs:31:coverage — gave up after 4 attempts: tests failed (1 failing)
   - cov:src/tirion.mjs — gave up after 2 attempts: coverage did not move (55.9%)
   - cov:src/sonar.mjs — gave up after 2 attempts: coverage did not move (55.9%)
   - cov:src/coverage.mjs — gave up after 2 attempts: coverage did not move (55.9%)
   - cov:src/config.mjs — gave up after 2 attempts: src/config.mjs stayed at 42%
+  - cov:src/main.mjs — gave up after 2 attempts: src/main.mjs stayed at 75%
+  - cov:src/verify.mjs — gave up after 2 attempts: src/verify.mjs stayed at 28%
 
 ## The night, in order
 
@@ -39,3 +40,6 @@ Night of 2026-12-20 · 4.6 hours on shift · 15 cycles
 - 2026-12-20 21:12:47Z failed coverage src/config.mjs:22 - coverage did not move (55.9%); Tests added for src/config.mjs, but coverage remained at 55.9% and verification failed.
 - 2026-12-20 21:51:54Z failed coverage src/config.mjs:22 - src/config.mjs stayed at 42%; Added config tests, but coverage stayed at 42 percent and failed verification.
 - 2026-12-20 21:58:31Z failed coverage src/main.mjs:35 - src/main.mjs stayed at 75%; Failed to close src/main.mjs coverage gap; tests added but coverage stayed at 75%.
+- 2026-12-20 22:01:13Z failed coverage src/main.mjs:35 - src/main.mjs stayed at 75%; Coverage fix for src/main.mjs failed at 75 percent.
+- 2026-12-20 22:24:57Z failed coverage src/verify.mjs:7 - src/verify.mjs stayed at 28%; Added tests for src/verify.mjs, but coverage stayed at 28% and verification failed.
+- 2026-12-20 23:07:35Z failed coverage src/verify.mjs:7 - src/verify.mjs stayed at 28%; Added tests for src/verify.mjs, but coverage remained at 28% and failed verification.
