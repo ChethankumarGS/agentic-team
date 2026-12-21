@@ -11,6 +11,29 @@ test("tirion runs headless and non-interactive", () => {
   assert.ok(args.includes("--build-base-model"));
 });
 
+test("buildTirionArgs includes lines 13 through 41 configurations correctly", () => {
+  const args = buildTirionArgs({
+    prompt: "refactor test",
+    access: "strict",
+    provider: "anthropic",
+    model: "claude-3-opus"
+  });
+  assert.deepEqual(args, [
+    "--prompt",
+    "refactor test",
+    "--format",
+    "jsonl",
+    "--access",
+    "strict",
+    "--prompt-permission-mode",
+    "auto-approve-ask",
+    "--build-provider-profile",
+    "anthropic",
+    "--build-base-model",
+    "claude-3-opus"
+  ]);
+});
+
 test("the transcript summary keeps the last thing tirion said", () => {
   const stream = [
     JSON.stringify({ type: "start" }),
