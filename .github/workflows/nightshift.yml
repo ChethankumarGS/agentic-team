@@ -40,6 +40,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.18"
+      - name: start from the real main
+        run: git fetch -q origin main && git reset --hard -q origin/main
       - name: install
         run: npm install --no-audit --no-fund
       - name: identity
@@ -80,6 +82,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.18"
+      - name: start from the real main
+        run: git fetch -q origin main && git reset --hard -q origin/main
       - name: install
         run: npm install --no-audit --no-fund
       - name: identity
