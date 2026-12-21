@@ -23,3 +23,4 @@
 2026-12-21 02:40:50Z note: the crew memory was reset for the qualifying run on the night of 21 December; the log keeps the whole history, and the previous memory is archived at state/night-2026-12-20.json
 2026-12-21 02:42:48Z note: segment 1 of 2 started: workflow run 50716089088, 2026-12-21T02:42:48Z. Started once by hand; nothing outside the crew will touch it until the shift ends.
 2026-12-21 02:42:56Z note: cycle 1 failed before it could record anything (segment 1 of 2, run 50716089088); the shift carried on
+2026-12-21 02:43:28Z note: run 50716089088 was a pre-flight check at 08:12 IST, launched and cancelled on purpose to prove the workflow queues jobs. It did no work. The qualifying run is the next one.
