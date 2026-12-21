@@ -130,6 +130,9 @@ const command = isMain ? process.argv[2] : undefined;
 if (command === "cycle") {
   const result = await runCycle();
   process.stdout.write(`${JSON.stringify(result)}\n`);
+  // A cycle that did not finish is a failed process too, so the shift loop can
+  // write one honest line about it instead of leaving a silent gap.
+  if (result.status !== "succeeded") process.exitCode = 1;
 } else if (command === "status") {
   status();
 } else if (command === "report") {
