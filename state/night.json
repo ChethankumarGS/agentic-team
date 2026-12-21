@@ -1,17 +1,23 @@
 {
   "version": 1,
   "startedAt": "2026-12-21T02:40:50.765Z",
-  "cycles": 2,
+  "cycles": 3,
   "issues": {
     "cov:src/crew.mjs": {
       "attempts": 3,
       "status": "exhausted",
       "note": "gave up after 2 attempts: src/crew.mjs stayed at 61%",
       "updatedAt": "2026-12-21T22:22:43.490Z"
+    },
+    "cov:src/tirion.mjs": {
+      "attempts": 1,
+      "status": "failed",
+      "note": "src/tirion.mjs stayed at 25%",
+      "updatedAt": "2026-12-21T22:46:27.288Z"
     }
   },
   "flaky": {},
   "inflight": null,
-  "lastCycleAt": "2026-12-21T22:22:43.503Z",
+  "lastCycleAt": "2026-12-21T22:46:27.300Z",
   "lastVerdict": null
 }
