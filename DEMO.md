@@ -70,9 +70,33 @@ Show `runs/morning-report.md`: what was fixed, what was refused and why, and
 what needs a person. Read one refusal line out loud. The refusals are the point:
 the crew is allowed to say no, and it writes down why.
 
+## If the Gemini key is out of quota
+
+Use the Groq key instead, in both terminals, before running the cycle:
+
+```bash
+export CREW_API_KEY=<the Groq key>
+export CREW_MODEL_BASE_URL=https://api.groq.com/openai/v1
+export CREW_MODEL=llama-3.3-70b-versatile
+```
+
+Tirion needs it too:
+
+```bash
+printf '%s' "$CREW_API_KEY" | tirion auth set groq
+```
+
+and then run Tirion with `--build-provider-profile groq --build-base-model
+llama-3.3-70b-versatile`.
+
 ## Recording notes
 
-- 3 minutes maximum. Cut anything that runs long.
+- 3 minutes maximum. Cut anything that runs long. If you are not comfortable
+  talking, read the four sentences in this script word for word and say nothing
+  else; that is enough.
+- The one line to read out loud from the log is a refusal, for example:
+  "failed coverage src/config.mjs:22 - src/config.mjs stayed at 42%". Say why
+  that matters: the crew would rather leave a job undone than pretend.
 - Public or unlisted YouTube or Loom, and put the link in the submission.
 - If a live cycle is too slow on camera, film the pull-the-plug part on a cycle
   that is already half done, and cut the waiting.

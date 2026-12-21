@@ -5,8 +5,10 @@ import { chatCompletionsModel } from "@future-agi/omega-core";
 
 export const GEMINI_OPENAI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
 
+// Any OpenAI-compatible provider will do: the key variable is CREW_API_KEY when
+// it is set, so a second free provider is an environment change, not a code one.
 export function createCrewModel(env = process.env) {
-  const apiKey = env.GEMINI_API_KEY;
+  const apiKey = env.CREW_API_KEY ?? env.GEMINI_API_KEY;
   if (!apiKey) return null;
   return chatCompletionsModel({
     id: "crew-model",

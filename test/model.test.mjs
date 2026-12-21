@@ -6,6 +6,11 @@ test("no key, no model: the crew says so instead of guessing", () => {
   assert.equal(createCrewModel({}), null);
 });
 
+test("a second free provider is an environment change", () => {
+  const model = createCrewModel({ CREW_API_KEY: "gsk_x", CREW_MODEL_BASE_URL: "https://api.groq.com/openai/v1", CREW_MODEL: "llama-3.3-70b-versatile" });
+  assert.equal(model.id, "crew-model");
+});
+
 test("a key builds a provider on the OpenAI-compatible endpoint", () => {
   const model = createCrewModel({ GEMINI_API_KEY: "k" });
   assert.equal(model.id, "crew-model");
