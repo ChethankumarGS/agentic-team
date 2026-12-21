@@ -63,6 +63,8 @@ jobs:
           SONAR_HOST_URL: https://sonarcloud.io
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHIFT_HOURS: "5.5"
+          # A coding agent that hangs must not eat the rest of the night.
+          CREW_TIRION_TIMEOUT_MS: "420000"
         run: |
           set -u
           end=$(( $(date +%s) + ${SHIFT_HOURS%.*} * 3600 + 1800 ))
