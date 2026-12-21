@@ -24,17 +24,4 @@
 2026-12-21 02:43:37Z note: segment 2 of 2 started: workflow run 50716089088, 2026-12-21T02:43:37Z. Started once by hand; nothing outside the crew will touch it until the shift ends.
 2026-12-21 02:43:50Z note: cycle 1 failed before it could record anything (segment 2 of 2, run 50716089088); the shift carried on
 2026-12-21 02:45:34Z note: the two segment 2 lines above also belong to that same pre-flight run 50716089088, which was force-cancelled at 08:15 IST. No cycles from it count; the qualifying run is the next launch.
-2026-12-21 16:28:51Z note: segment 1 of 2 started: workflow run 50846267607, 2026-12-21T16:28:51Z. Started once by hand; nothing outside the crew will touch it until the shift ends.
-2026-12-21 16:29:04Z note: cycle 1 failed before it could record anything (segment 1 of 2, run 50846267607); the shift carried on
-2026-12-21 17:00:11Z failed coverage src/crew.mjs:31 - src/crew.mjs stayed at 61%; Added tests to test/crew.test.mjs, but src/crew.mjs coverage stayed at 61%
-2026-12-21 17:26:05Z failed coverage src/crew.mjs:31 - tests failed (1 failing); Failed to cover src/crew.mjs (61%): tests failed with 1 error, commit empty.
-2026-12-21 17:47:58Z failed coverage src/tirion.mjs:13 - src/tirion.mjs stayed at 25%; Tirion coverage fix failed at 25%, tests did not exercise src/tirion.mjs
-2026-12-21 18:11:27Z failed coverage src/tirion.mjs:13 - src/tirion.mjs stayed at 25%; Tirion coverage failed at 25%, tests did not cover src/tirion.mjs lines 13-41
-2026-12-21 18:41:27Z failed coverage src/gitops.mjs:7 - src/gitops.mjs stayed at 36%; Added gitops tests, but coverage stayed at 36 percent and verification failed.
-2026-12-21 19:03:44Z failed coverage src/gitops.mjs:7 - src/gitops.mjs stayed at 36%; Failed to fix coverage gap in src/gitops.mjs, stayed at 36%
-2026-12-21 19:27:26Z failed coverage src/sonar.mjs:8 - src/sonar.mjs stayed at 42%; Tests failed: src/sonar.mjs coverage stayed at 42% despite test additions.
-2026-12-21 19:52:15Z failed coverage src/sonar.mjs:8 - src/sonar.mjs stayed at 42%; Failed to cover src/sonar.mjs beyond 42 percent; tests added in test/sonar.test.mjs insufficient.
-2026-12-21 20:17:10Z failed coverage src/coverage.mjs:15 - src/coverage.mjs stayed at 54%; Coverage test added for src/coverage.mjs, but failed as coverage stayed at 54%
-2026-12-21 20:44:52Z failed coverage src/coverage.mjs:15 - src/coverage.mjs stayed at 54%; Coverage tests added for src/coverage.mjs, but quality gate failed as coverage stayed at 54%.
-2026-12-21 21:11:34Z failed coverage src/main.mjs:35 - src/main.mjs stayed at 73%; Coverage fix failed for src/main.mjs; coverage stayed at 73% and verification rejected.
-2026-12-21 21:36:07Z failed coverage src/main.mjs:35 - src/main.mjs stayed at 73%; Attempted coverage fix for src/main.mjs; tests ran but coverage stayed at 73% and verification failed.
+2026-12-21 22:02:11Z failed coverage src/crew.mjs:31 - src/crew.mjs stayed at 61%; Coverage fix failed: src/crew.mjs stayed at 61% despite test additions

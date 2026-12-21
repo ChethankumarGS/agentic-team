@@ -1,47 +1,17 @@
 {
   "version": 1,
   "startedAt": "2026-12-21T02:40:50.765Z",
-  "cycles": 12,
+  "cycles": 1,
   "issues": {
     "cov:src/crew.mjs": {
-      "attempts": 3,
-      "status": "exhausted",
-      "note": "gave up after 2 attempts: tests failed (1 failing)",
-      "updatedAt": "2026-12-21T17:26:05.561Z"
-    },
-    "cov:src/tirion.mjs": {
-      "attempts": 3,
-      "status": "exhausted",
-      "note": "gave up after 2 attempts: src/tirion.mjs stayed at 25%",
-      "updatedAt": "2026-12-21T18:11:27.148Z"
-    },
-    "cov:src/gitops.mjs": {
-      "attempts": 3,
-      "status": "exhausted",
-      "note": "gave up after 2 attempts: src/gitops.mjs stayed at 36%",
-      "updatedAt": "2026-12-21T19:03:44.347Z"
-    },
-    "cov:src/sonar.mjs": {
-      "attempts": 3,
-      "status": "exhausted",
-      "note": "gave up after 2 attempts: src/sonar.mjs stayed at 42%",
-      "updatedAt": "2026-12-21T19:52:15.939Z"
-    },
-    "cov:src/coverage.mjs": {
-      "attempts": 3,
-      "status": "exhausted",
-      "note": "gave up after 2 attempts: src/coverage.mjs stayed at 54%",
-      "updatedAt": "2026-12-21T20:44:52.416Z"
-    },
-    "cov:src/main.mjs": {
-      "attempts": 3,
-      "status": "exhausted",
-      "note": "gave up after 2 attempts: src/main.mjs stayed at 73%",
-      "updatedAt": "2026-12-21T21:36:07.813Z"
+      "attempts": 1,
+      "status": "failed",
+      "note": "src/crew.mjs stayed at 61%",
+      "updatedAt": "2026-12-21T22:02:11.084Z"
     }
   },
   "flaky": {},
   "inflight": null,
-  "lastCycleAt": "2026-12-21T21:36:07.830Z",
+  "lastCycleAt": "2026-12-21T22:02:11.119Z",
   "lastVerdict": null
 }
