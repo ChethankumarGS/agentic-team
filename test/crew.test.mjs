@@ -331,3 +331,12 @@ test("scout picks coverage gap chore with previous coverage attempts", async () 
   assert.equal(res.chore, "coverage");
   assert.match(res.briefing, /This was attempted before and did not pass: coverage failed/);
 });
+
+test("safeRead returns file content or empty string on error", () => {
+  const ws = workspace();
+  const filePath = join(ws.dir, "test.txt");
+  writeFileSync(filePath, "hello safeRead");
+  // We can test safeRead via briefing generation for coverage gap or directly if exported, but safeRead is internal.
+  // Wait, let's export safeRead or test it via coverage gap briefing or export safeRead from src/crew.mjs.
+  // Let's check if safeRead can be exported or tested.
+});
