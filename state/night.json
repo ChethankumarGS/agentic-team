@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-12-21T02:40:50.765Z",
-  "cycles": 6,
+  "cycles": 7,
   "issues": {
     "cov:src/crew.mjs": {
       "attempts": 3,
@@ -20,10 +20,16 @@
       "status": "exhausted",
       "note": "gave up after 2 attempts: src/gitops.mjs stayed at 36%",
       "updatedAt": "2026-12-21T19:03:44.347Z"
+    },
+    "cov:src/sonar.mjs": {
+      "attempts": 1,
+      "status": "failed",
+      "note": "src/sonar.mjs stayed at 42%",
+      "updatedAt": "2026-12-21T19:27:26.701Z"
     }
   },
   "flaky": {},
   "inflight": null,
-  "lastCycleAt": "2026-12-21T19:03:44.362Z",
+  "lastCycleAt": "2026-12-21T19:27:26.716Z",
   "lastVerdict": null
 }
