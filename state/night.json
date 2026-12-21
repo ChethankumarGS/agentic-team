@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-12-21T02:40:50.765Z",
-  "cycles": 9,
+  "cycles": 10,
   "issues": {
     "cov:src/crew.mjs": {
       "attempts": 3,
@@ -28,14 +28,14 @@
       "updatedAt": "2026-12-21T19:52:15.939Z"
     },
     "cov:src/coverage.mjs": {
-      "attempts": 1,
-      "status": "failed",
-      "note": "src/coverage.mjs stayed at 54%",
-      "updatedAt": "2026-12-21T20:17:10.951Z"
+      "attempts": 3,
+      "status": "exhausted",
+      "note": "gave up after 2 attempts: src/coverage.mjs stayed at 54%",
+      "updatedAt": "2026-12-21T20:44:52.416Z"
     }
   },
   "flaky": {},
   "inflight": null,
-  "lastCycleAt": "2026-12-21T20:17:10.966Z",
+  "lastCycleAt": "2026-12-21T20:44:52.432Z",
   "lastVerdict": null
 }
