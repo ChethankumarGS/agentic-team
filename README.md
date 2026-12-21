@@ -103,6 +103,25 @@ Cloud's free plan analyses one branch per project, so the crew verifies on
 `main` and commits there, which also means the dashboard always describes the
 code that is actually on the branch.
 
+## The first night, in numbers
+
+The night of 20 December 2026, 22:53 to 05:50 IST: 6 hours 57 minutes
+unattended, 19 cycles, 22 log lines in `runs/night-shift.log`.
+
+- 3 jobs accepted, each one with the tests and the quality gate green before the
+  commit: a real ReDoS in `src/gitops.mjs` (Sonar `javascript:S8786`), and two
+  batches of tests that raised coverage in `src/crew.mjs` and `src/gitops.mjs`.
+- 16 refused, each with the reason in the log: `tests failed (1 failing)`,
+  `src/config.mjs stayed at 42%`, `quality gate ERROR: new_coverage`.
+- Two entries in the log are notes written by hand, saying why part of the night
+  was driven manually and why three cycles' log lines went missing. The log
+  explains its own gaps rather than hiding them.
+
+The coverage chore was the weakest of the three: the coding agent kept writing
+tests that passed but did not reach the uncovered lines, so most of those cycles
+end in a refusal. That is the crew working as designed, and it is also the part
+with the most room to improve.
+
 ## What is in the repo
 
 ```
