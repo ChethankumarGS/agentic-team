@@ -1,6 +1,6 @@
 # Morning report
 
-Night of 2026-12-20 · 6.9 hours on shift · 18 cycles
+Night of 2026-12-20 · 7.6 hours on shift · 19 cycles
 
 ## What the crew did
 
@@ -11,7 +11,8 @@ Night of 2026-12-20 · 6.9 hours on shift · 18 cycles
 
 ## What needs you
 
-- 7 issues could not be fixed safely and were left alone:
+- 8 issues could not be fixed safely and were left alone:
+  - cov:src/deps.mjs — src/deps.mjs stayed at 56%
   - src/crew.mjs:31:coverage — gave up after 4 attempts: tests failed (1 failing)
   - cov:src/tirion.mjs — gave up after 2 attempts: coverage did not move (55.9%)
   - cov:src/sonar.mjs — gave up after 2 attempts: coverage did not move (55.9%)
@@ -43,3 +44,4 @@ Night of 2026-12-20 · 6.9 hours on shift · 18 cycles
 - 2026-12-20 22:01:13Z failed coverage src/main.mjs:35 - src/main.mjs stayed at 75%; Coverage fix for src/main.mjs failed at 75 percent.
 - 2026-12-20 22:24:57Z failed coverage src/verify.mjs:7 - src/verify.mjs stayed at 28%; Added tests for src/verify.mjs, but coverage stayed at 28% and verification failed.
 - 2026-12-20 23:07:35Z failed coverage src/verify.mjs:7 - src/verify.mjs stayed at 28%; Added tests for src/verify.mjs, but coverage remained at 28% and failed verification.
+- 2026-12-21 00:20:13Z failed coverage src/deps.mjs:15 - src/deps.mjs stayed at 56%; Failed: src/deps.mjs coverage stayed at 56% after adding tests, commit 0ac382a.
