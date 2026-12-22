@@ -53,7 +53,7 @@ cheerful model cannot hide a red gate.
 The whole cycle is one Omega workflow, scout to brief to fix to verify to note to
 record, checkpointed at every superstep to state/checkpoint.json, so a kill
 mid-cycle resumes at the step it was standing on without scouting again or
-redoing the fix. The run on 22 December worked 15 cycles in one workflow run
+redoing the fix. The run on 22 December worked 16 cycles in one workflow run
 without being touched: 3 test commits kept, the rest refused with the reason in
 the log.
 ```
@@ -110,7 +110,7 @@ post.
 
 ```
 Left a crew of AI agents on my repo overnight. It picks a SonarQube smell, hands
-the fix to Tirion, commits only if tests and the gate stay green. 15 cycles, 3
+the fix to Tirion, commits only if tests and the gate stay green. 16 cycles, 3
 commits kept, the rest refused and logged. @WeMakeDevs Night Shift, @SonarSource
 @FutureAGI_
 https://github.com/ChethankumarGS/agentic-team

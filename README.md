@@ -117,7 +117,7 @@ code that is actually on the branch.
 ## Two nights, in numbers
 
 **22 December 2026, the unattended run.** Started once at 14:00 IST and left
-alone: 7 hours 6 minutes, 15 cycles, every one of them written into
+alone: 7 hours 6 minutes, 16 cycles, every one of them written into
 `runs/night-shift.log` by its own ledger commit. Run
 [51010949350](https://github.com/ChethankumarGS/agentic-team/actions/runs/51010949350),
 both jobs green.
@@ -125,7 +125,7 @@ both jobs green.
 - 3 jobs accepted, tests and quality gate green before each commit: tests for
   `src/crew.mjs`, for the Tirion runner's stdout and stderr handling, and for
   `src/config.mjs`.
-- 12 refused, each with the reason in the log, mostly coverage that would not
+- 13 refused, each with the reason in the log, mostly coverage that would not
   move: `src/config.mjs stayed at 42%`, `src/verify.mjs stayed at 28%`.
 
 **20 December 2026, the first night.** 22:53 to 05:50 IST: 6 hours 57 minutes,
