@@ -10,6 +10,14 @@ in `runs/night-shift.log`, and leaves a morning report.
 
 Nothing merges because an agent said it was fine. The gate is code.
 
+## Where to look
+
+- The night's record: [`runs/night-shift.log`](runs/night-shift.log)
+- The morning page: [`runs/morning-report.md`](runs/morning-report.md)
+- The quality gate: https://sonarcloud.io/project/overview?id=ChethankumarGS_agentic-team
+- The last unattended run: https://github.com/ChethankumarGS/agentic-team/actions/runs/51010949350
+- How to film it: [`DEMO.md`](DEMO.md). Why it is built this way: [`WRITEUP.md`](WRITEUP.md)
+
 ## The chores
 
 Tech debt on a real repo, the one you are reading. It is the job nobody on a
@@ -93,8 +101,11 @@ The crew calls it as `tirion --prompt <brief> --build-provider-profile google
 --prompt-permission-mode auto-approve-ask --format jsonl`, and keeps the
 transcript in `runs/tirion/`.
 
-In this repository the night shift runs itself:
-`.github/workflows/nightshift.yml` fires every ten minutes and runs one cycle.
+In this repository the night shift runs itself: `.github/workflows/nightshift.yml`
+is started once by hand, and from then on the job runs its own cycle loop until
+the night is over. Nothing wakes it up between cycles. GitHub stops a job at six
+hours, so one workflow run is two jobs back to back, the second picking up from
+the ledger the first one committed.
 
 A fix becomes a commit only after the tests and the quality gate have both
 passed on the exact tree that would be committed. A rejected fix is reverted,
@@ -103,10 +114,22 @@ Cloud's free plan analyses one branch per project, so the crew verifies on
 `main` and commits there, which also means the dashboard always describes the
 code that is actually on the branch.
 
-## The first night, in numbers
+## Two nights, in numbers
 
-The night of 20 December 2026, 22:53 to 05:50 IST: 6 hours 57 minutes
-unattended, 19 cycles, 22 log lines in `runs/night-shift.log`.
+**22 December 2026, the unattended run.** Started once at 14:00 IST and left
+alone: 7 hours 6 minutes, 15 cycles, every one of them written into
+`runs/night-shift.log` by its own ledger commit. Run
+[51010949350](https://github.com/ChethankumarGS/agentic-team/actions/runs/51010949350),
+both jobs green.
+
+- 3 jobs accepted, tests and quality gate green before each commit: tests for
+  `src/crew.mjs`, for the Tirion runner's stdout and stderr handling, and for
+  `src/config.mjs`.
+- 12 refused, each with the reason in the log, mostly coverage that would not
+  move: `src/config.mjs stayed at 42%`, `src/verify.mjs stayed at 28%`.
+
+**20 December 2026, the first night.** 22:53 to 05:50 IST: 6 hours 57 minutes,
+19 cycles, 22 log lines.
 
 - 3 jobs accepted, each one with the tests and the quality gate green before the
   commit: a real ReDoS in `src/gitops.mjs` (Sonar `javascript:S8786`), and two
@@ -127,6 +150,7 @@ with the most room to improve.
 ```
 src/            the crew: config, state, sonar, tirion, gitops, verify, crew, main
 test/           node:test, no network, fakes for sonar, tirion, tests and git
+scripts/        the night loop (shift.sh), the demo scripts in DEMO.md
 runs/           night-shift.log, the tirion transcripts, the morning report
 state/          night.json (what is done), checkpoint.json (where we were)
 ```
@@ -134,7 +158,7 @@ state/          night.json (what is done), checkpoint.json (where we were)
 ## Tests
 
 ```bash
-npm test              # 48 tests, no network
+npm test              # the whole suite, no network, about 90 tests
 npm run coverage      # c8, lcov for SonarQube
 ```
 
