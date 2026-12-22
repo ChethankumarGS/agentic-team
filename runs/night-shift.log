@@ -30,3 +30,4 @@
 2026-12-21 23:12:34Z failed coverage src/tirion.mjs:13 - src/tirion.mjs stayed at 25%; Failed: coverage on src/tirion.mjs stayed at 25% despite adding tests
 2026-12-21 23:41:37Z note: the qualifying run 50846267607 worked 17 cycles between 16:28 and 23:34 UTC. Segment 1 (13 cycles, 16:28-21:53) and the first four of segment 2 had their log lines overwritten when segment 2 committed a stale copy of this file; every cycle's verdict is preserved in that run's workflow log, and the state file kept the record. The loop now resets to the real main before every cycle instead of after.
 2026-12-21 23:41:37Z note: crew memory reset again for the night of 22 December; the 21 December memory is archived at state/night-2026-12-21.json
+2026-12-22 08:37:16Z failed coverage src/crew.mjs:31 - src/crew.mjs stayed at 61%; Failed src/crew.mjs coverage fix: stayed at 61% because src/crew.mjs was modified.
