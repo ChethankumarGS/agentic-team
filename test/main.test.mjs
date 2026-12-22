@@ -25,7 +25,7 @@ test("the morning report is short, ordered and honest", () => {
 
 test("a clean night says so", () => {
   const text = renderMorningReport(emptyState(), [], new Date());
-  assert.match(text, /Nothing was fixed and accepted/);
+  assert.match(text, /No SonarQube issue was fixed and accepted/);
   assert.match(text, /Nothing. The queue is clean./);
 });
 
