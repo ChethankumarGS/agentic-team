@@ -108,3 +108,28 @@ test("runTirion handles timeout and process killing", async () => {
   assert.equal(killed, "SIGTERM");
   assert.equal(run.exitCode, null);
 });
+
+test("runTirion captures stdout and stderr chunks correctly", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "crew-tirion-"));
+  const run = await runTirion({
+    prompt: "chunks test",
+    cwd: dir,
+    transcriptPath: join(dir, "t.jsonl"),
+    spawnImpl: () => {
+      const child = new EventEmitter();
+      child.stdout = new EventEmitter();
+      child.stderr = new EventEmitter();
+      child.kill = () => {};
+      setImmediate(() => {
+        child.stdout.emit("data", Buffer.from("stdout chunk "));
+        child.stdout.emit("data", "more stdout");
+        child.stderr.emit("data", Buffer.from("stderr chunk"));
+        child.emit("close", 0);
+      });
+      return child;
+    }
+  });
+  assert.equal(run.stdout, "stdout chunk more stdout");
+  assert.equal(run.stderr, "stderr chunk");
+  assert.equal(run.exitCode, 0);
+});
