@@ -32,7 +32,7 @@ export function withHistory(briefing, previous) {
   return `${briefing}\n\nThis was attempted before and did not pass: ${previous.note || "no reason recorded"}. Do not repeat that attempt.`;
 }
 
-function safeRead(path) {
+export function safeRead(path) {
   try {
     return readFileSync(path, "utf8");
   } catch {

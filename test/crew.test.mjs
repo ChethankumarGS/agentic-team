@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, existsSync, mkdirSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scriptedModel } from "@future-agi/omega-core/testing";
-import { createCrew, createRunner, crewWorkflow, briefingFor, withHistory } from "../src/crew.mjs";
+import { createCrew, createRunner, crewWorkflow, briefingFor, safeRead, withHistory } from "../src/crew.mjs";
 import { checkpointSaver, readCheckpoint } from "../src/main.mjs";
 import { loadState, saveState, readLog } from "../src/state.mjs";
 
@@ -355,11 +355,10 @@ test("briefingFor formats issue without effort or line when omitted", () => {
 });
 
 
-test("safeRead returns file content or empty string on error", () => {
+test("safeRead returns the file, and an empty string when it is not there", () => {
   const ws = workspace();
   const filePath = join(ws.dir, "test.txt");
   writeFileSync(filePath, "hello safeRead");
-  // We can test safeRead via briefing generation for coverage gap or directly if exported, but safeRead is internal.
-  // Wait, let's export safeRead or test it via coverage gap briefing or export safeRead from src/crew.mjs.
-  // Let's check if safeRead can be exported or tested.
+  assert.equal(safeRead(filePath), "hello safeRead");
+  assert.equal(safeRead(join(ws.dir, "missing.txt")), "");
 });
