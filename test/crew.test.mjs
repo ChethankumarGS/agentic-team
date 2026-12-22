@@ -332,6 +332,29 @@ test("scout picks coverage gap chore with previous coverage attempts", async () 
   assert.match(res.briefing, /This was attempted before and did not pass: coverage failed/);
 });
 
+test("withHistory returns briefing directly when previous is falsy or attempts is zero", () => {
+  const briefing = "test briefing";
+  assert.equal(withHistory(briefing, null), briefing);
+  assert.equal(withHistory(briefing, { attempts: 0 }), briefing);
+  assert.equal(withHistory(briefing, { attempts: 1 }), "test briefing\n\nThis was attempted before and did not pass: no reason recorded. Do not repeat that attempt.");
+});
+
+test("briefingFor formats issue without effort or line when omitted", () => {
+  const simpleIssue = {
+    rule: "javascript:S100",
+    type: "CODE_SMELL",
+    severity: "MINOR",
+    component: "src/c.mjs",
+    message: "Fix naming"
+  };
+  const text = briefingFor(simpleIssue);
+  assert.match(text, /SonarQube javascript:S100 \(MINOR, CODE_SMELL\)/);
+  assert.match(text, /file: src\/c\.mjs/);
+  assert.match(text, /problem: Fix naming/);
+  assert.equal(text.includes("estimated effort"), false);
+});
+
+
 test("safeRead returns file content or empty string on error", () => {
   const ws = workspace();
   const filePath = join(ws.dir, "test.txt");
