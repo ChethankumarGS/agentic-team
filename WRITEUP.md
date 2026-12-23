@@ -81,3 +81,14 @@ The coverage chore is the weak one. The coding agent kept writing tests that
 passed but did not reach the uncovered lines, so most of those cycles end in a
 refusal. That is the crew working as designed and also the part with the most
 room to improve. The log says so in its own words, cycle by cycle.
+
+The first night also caught the crew lying to itself. Cycle one logged
+`fixed javascript:S8786`, a super-linear regular expression in `src/gitops.mjs`,
+with the gate reported green. The commit behind that line (`33111ea`) contains
+no source file: the coding agent's patch replaced the line with itself, so the
+tests passed because nothing broke and the gate passed because nothing changed.
+Two things came out of it. The commit step now refuses a fix that changed
+nothing, and the log records that as a refusal, and the regex itself was fixed
+by hand the next morning (`9f4421a`). A gate that only asks "are the tests
+green" cannot tell a fix from a no-op, and that is the most useful thing this
+project found out.

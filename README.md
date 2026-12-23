@@ -132,8 +132,17 @@ both jobs green.
 19 cycles, 22 log lines.
 
 - 3 jobs accepted, each one with the tests and the quality gate green before the
-  commit: a real ReDoS in `src/gitops.mjs` (Sonar `javascript:S8786`), and two
-  batches of tests that raised coverage in `src/crew.mjs` and `src/gitops.mjs`.
+  commit: batches of tests that raised coverage in `src/crew.mjs` and
+  `src/gitops.mjs`.
+- 1 job the crew believed it had done and had not. Cycle one logged
+  `fixed javascript:S8786` in `src/gitops.mjs`, a super-linear regular
+  expression. The commit behind that line (`33111ea`) contains no source file:
+  the coding agent's patch replaced the line with itself, so the tests passed
+  because nothing broke and the gate passed because nothing changed. The crew
+  now refuses a commit that changed nothing (`src/gitops.mjs:57`), and the
+  regex itself was fixed by hand the next morning in `9f4421a`. This is the
+  failure the whole project is about, so it stays in the log and in this
+  README.
 - 16 refused, each with the reason in the log: `tests failed (1 failing)`,
   `src/config.mjs stayed at 42%`, `quality gate ERROR: new_coverage`.
 - Two entries in the log are notes written by hand, saying why part of the night
